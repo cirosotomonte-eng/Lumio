@@ -488,6 +488,12 @@ check('train: state model has train + nutrition', /train: \{ log: \{\}, checks: 
 check('train: page shows Warm-up, Workout and Stretch headings', /trainSectionHead\('warm', '1', 'Warm-up'/.test(mainScript) && /trainSectionHead\('work', '2', 'Workout'/.test(mainScript) && /trainSectionHead\('stretch', '3', 'Stretch'/.test(mainScript));
 check('train: card shows last time line', /Last time \(\$\{trainDateLabel\(last\.dk\)\}\)/.test(mainScript));
 check('train: ticking a set fills reps + weight from last time', (f => f.includes('trainSetDefaults(') && f.includes('s.r = d.r') && f.includes('s.w = d.w'))(extractFn('trainToggleSet', mainScript) || ''));
+check('timer: start button + sticky running bar', /onclick="trainStart\(\)">▶ Start workout/.test(mainScript) && /class="tx-timerbar"/.test(mainScript));
+check('timer: start time is saved (survives leaving the app)', (f => f.includes('day.startedAt = new Date().toISOString()') && f.includes('saveToSupabase()'))(extractFn('trainStart', mainScript) || ''));
+check('timer: only Finish stops it', (extractFn('trainFinish', mainScript) || '').includes('day.finishedAt = now') && !/finishedAt\s*=/.test(extractFn('trainToggleSet', mainScript) + extractFn('trainSetMode', mainScript) + extractFn('trainPickSession', mainScript) + extractFn('renderTrain', mainScript)));
+check('timer: clock catches up when returning to the app', /addEventListener\('visibilitychange', \(\) => \{ if \(!document\.hidden\) trainEnsureTicker\(\); \}\)/.test(mainScript));
+check('videos: warm-up/stretch rows include a YouTube link', (extractFn('trainCheckRowHTML', mainScript) || '').includes('trainVideoHTML('));
+['trainStart','trainResume','trainPinCheckVideo'].forEach(n => check(`timer/videos: ${n} saves to Supabase`, (extractFn(n, mainScript) || '').includes('saveToSupabase()')));
 check('nutrition: modal present', /id="modal-nutrition"/.test(html) && /id="nt-weight"/.test(html));
 check('nutrition: food total uses live targets (no hardcoded 1950)', !/const target = 1950;/.test(mainScript) && /const nt = getNutritionTargets\(\);\s*const target = nt\.calories;/.test(mainScript));
 check('nutrition: food total shows carbs + fat bars', /macroBarHTML\('Carbs'/.test(mainScript) && /macroBarHTML\('Fat'/.test(mainScript));
@@ -497,7 +503,7 @@ try {
   const start = mainScript.indexOf('// ══ Train:');
   const end = mainScript.indexOf('// ── State access ──');
   const T = new Function(mainScript.slice(start, end) +
-    '\nreturn { TRAIN_DAYS, TRAIN_SESSIONS, TRAIN_EX, TRAIN_WARMUP, TRAIN_STRETCH, TRAIN_MAX_MIN, addDaysDk, trainSessionForDow, trainSessionExercises, trainEstimateMinutes, trainFormatSets, trainSetDefaults, calcMacroTargets, youtubeId, trainLastPerformance, trainLastSessionDk, trainShoulderFlag, trainSuggest };')();
+    '\nreturn { TRAIN_DAYS, TRAIN_SESSIONS, TRAIN_EX, TRAIN_WARMUP, TRAIN_STRETCH, TRAIN_MAX_MIN, addDaysDk, trainSessionForDow, trainSessionExercises, trainEstimateMinutes, trainFormatSets, trainSetDefaults, trainElapsedSec, trainFormatDuration, calcMacroTargets, youtubeId, trainLastPerformance, trainLastSessionDk, trainShoulderFlag, trainSuggest };')();
   // schedule
   check('train: Mon=A, Wed=B, Fri=C', T.trainSessionForDow(1) === 'A' && T.trainSessionForDow(3) === 'B' && T.trainSessionForDow(5) === 'C');
   check('train: Tue/Sun are rest days', T.trainSessionForDow(2) === null && T.trainSessionForDow(0) === null);
@@ -525,6 +531,14 @@ try {
   const sugStay = T.trainSuggest(T.TRAIN_EX['db-bench'], 'gym', lastTop, false);
   const d1 = T.trainSetDefaults(lastTop, sugStay, 1);
   check('memory: set 2 pre-fills last weight and last reps', d1.w === '14' && d1.r === '11');
+  // workout timer
+  check('timer: not started → 0', T.trainElapsedSec({}, Date.now()) === 0 && T.trainElapsedSec(null, 0) === 0);
+  const t0 = Date.parse('2026-12-23T07:00:00Z');
+  check('timer: running uses now', T.trainElapsedSec({ startedAt: '2026-12-23T07:00:00Z' }, t0 + 754000) === 754);
+  check('timer: finished ignores now', T.trainElapsedSec({ startedAt: '2026-12-23T07:00:00Z', finishedAt: '2026-12-23T07:26:41Z' }, t0 + 99999999) === 1601);
+  check('timer: format m:ss', T.trainFormatDuration(754) === '12:34' && T.trainFormatDuration(5) === '0:05');
+  check('timer: format h:mm:ss', T.trainFormatDuration(3725) === '1:02:05');
+  check('videos: every warm-up and stretch item has a YouTube search', [...T.TRAIN_WARMUP, ...T.TRAIN_STRETCH].every(x => typeof x.q === 'string' && x.q.length > 5));
   check('memory: first time leaves boxes empty', (d => d.w === '' && d.r === '')(T.trainSetDefaults(null, { load: null }, 0)));
   check('memory: progression pre-fills the new weight', T.trainSetDefaults({ sets: [{w:'14',r:'12',done:true},{w:'14',r:'12',done:true},{w:'14',r:'12',done:true}] }, { load: 16 }, 0).w === '16');
   // dates

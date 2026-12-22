@@ -1175,6 +1175,14 @@ label { font-size: 13px; color: var(--text2); display: block; margin-bottom: 5px
 .tx-pain-note.stop { background: var(--danger-bg); color: var(--danger); }
 .tx-swap { border: none; background: none; color: var(--accent); font-family: inherit; font-size: 12px; font-weight: 600; padding: 6px 0 0; cursor: pointer; }
 .tx-done-banner { text-align: center; font-weight: 600; color: var(--accent2); background: var(--accent2-bg); border-radius: var(--rad); padding: 12px; margin-top: 6px; }
+.tx-start { width: 100%; padding: 14px; border: none; border-radius: var(--rad-lg); background: var(--accent2); color: #fff; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; margin-bottom: 4px; }
+.tx-start:active { transform: scale(0.98); }
+.tx-timerbar { position: sticky; top: 8px; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--text); color: var(--surface); border-radius: var(--rad-lg); padding: 10px 12px 10px 16px; margin-bottom: 4px; box-shadow: 0 6px 20px rgba(0,0,0,0.18); }
+.tx-timer-lbl { font-size: 10px; text-transform: uppercase; letter-spacing: 0.6px; opacity: 0.7; }
+.tx-timerbar .tx-clock { font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tx-clock { font-variant-numeric: tabular-nums; }
+.tx-clock.over { color: #f0b860; }
+.tx-resume { display: block; margin: 6px auto 0; border: none; background: none; color: var(--accent2); font-family: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }
 .tx-summary { font-size: 12.5px; color: var(--text2); margin-bottom: 12px; }
 .tx-sec { display: flex; align-items: center; gap: 12px; margin: 22px 0 10px; padding: 12px 14px; border-radius: var(--rad-lg); }
 .tx-sec.warm { background: var(--accent-bg); }
@@ -2155,7 +2163,7 @@ html[data-theme="dark"] .tx-sec.stretch { background: #2e2638; }
     </div>
 
     <div class="settings-version">
-      <div class="settings-version-num" id="settings-version-num">Lumio v5.90</div>
+      <div class="settings-version-num" id="settings-version-num">Lumio v5.91</div>
       <div class="settings-version-time" id="settings-version-time">03 Sep 2026 3:53 PM AEST</div>
       <button id="settings-update-btn" onclick="checkForUpdateManual()" style="margin-top:10px;font-size:12px;color:var(--text3);border:0.5px solid var(--border);background:var(--surface2);border-radius:100px;padding:5px 14px;cursor:pointer;font-family:inherit;transition:all 0.15s">
         Check for update
@@ -2170,9 +2178,9 @@ html[data-theme="dark"] .tx-sec.stretch { background: #2e2638; }
 const SUPABASE_URL = 'https://ioholexvctxandkzcjbu.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlvaG9sZXh2Y3R4YW5ka3pjamJ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYyNDEyMDYsImV4cCI6MjA5MTgxNzIwNn0.9aXQQRJ5RVnTFxyyPGj9obEWWPGJppb9k_AXN31mrz8';
 const TABLE = 'lumio_data';
-const BUILD = 'v5.90 · 22 Dec 2026 2:20 PM AEDT';
-const BUILD_VERSION = 'v5.90';
-const BUILD_DISPLAY = '22 Dec 2026 2:20 PM AEDT';
+const BUILD = 'v5.91 · 22 Dec 2026 2:26 PM AEDT';
+const BUILD_VERSION = 'v5.91';
+const BUILD_DISPLAY = '22 Dec 2026 2:26 PM AEDT';
 
 const PROXIES = [
   u => `https://corsproxy.io/?${encodeURIComponent(u)}`,
@@ -2664,30 +2672,30 @@ const TRAIN_MAX_MIN = 30;     // warm-up + workout must fit in this
 const TRAIN_WORK_SEC = 45;    // average time to perform one set
 const TRAIN_SETUP_MIN = 1;    // getting a superset's stations ready
 const TRAIN_WARMUP = [
-  { id: 'w-cardio', name: 'Easy cardio', dose: '2 min', sec: 120,
+  { id: 'w-cardio', q: 'easy cardio warm up march on the spot', name: 'Easy cardio', dose: '2 min', sec: 120,
     gym: 'Bike, rower or incline walk', bands: 'March on the spot or easy jumping jacks',
     cues: ['Easy pace: you could still hold a conversation', 'Let your breathing pick up a little'] },
-  { id: 'w-er', name: 'Band external rotation', dose: '15 each side', sec: 60,
+  { id: 'w-er', q: 'band external rotation shoulder exercise', name: 'Band external rotation', dose: '15 each side', sec: 60,
     cues: ['Band anchored at elbow height, elbow tucked at your side', 'Forearm at 90°, rotate out slowly', 'Shoulder blade stays back and down'] },
-  { id: 'w-pullapart', name: 'Band pull-apart', dose: '15', sec: 30,
+  { id: 'w-pullapart', q: 'band pull apart exercise form', name: 'Band pull-apart', dose: '15', sec: 30,
     cues: ['Arms straight at chest height, palms down', 'Pull the band to your chest by squeezing your shoulder blades', 'No shrugging'] },
-  { id: 'w-wallslide', name: 'Wall slide', dose: '8', sec: 45,
+  { id: 'w-wallslide', q: 'wall slides shoulder exercise', name: 'Wall slide', dose: '8', sec: 45,
     cues: ['Forearms on the wall, elbows at shoulder height', 'Slide up only as high as feels comfortable', 'Ribs down, lower back neutral'] },
-  { id: 'w-squat', name: 'Bodyweight squat + hip hinge', dose: '8 each', sec: 45,
+  { id: 'w-squat', q: 'bodyweight squat and hip hinge warm up', name: 'Bodyweight squat + hip hinge', dose: '8 each', sec: 45,
     cues: ['Squat: sit down between your hips, chest tall', 'Hinge: soft knees, push hips back with a flat back'] },
 ];
 const TRAIN_STRETCH = [
-  { id: 's-chest', name: 'Doorway chest stretch', dose: '30s each side', sec: 60,
+  { id: 's-chest', q: 'doorway chest stretch', name: 'Doorway chest stretch', dose: '30s each side', sec: 60,
     cues: ['Forearm on the door frame with the elbow BELOW shoulder height', 'Step through gently until you feel it across the chest', 'Ease off if you feel it in the front of the shoulder'] },
-  { id: 's-neck', name: 'Neck side stretch', dose: '30s each side', sec: 60,
+  { id: 's-neck', q: 'neck side stretch upper trapezius', name: 'Neck side stretch', dose: '30s each side', sec: 60,
     cues: ['Sit or stand tall', 'Drop one ear toward your shoulder', 'Let the other shoulder sink down, breathe slowly'] },
-  { id: 's-hipflex', name: 'Kneeling hip-flexor stretch', dose: '30s each side', sec: 60,
+  { id: 's-hipflex', q: 'kneeling hip flexor stretch', name: 'Kneeling hip-flexor stretch', dose: '30s each side', sec: 60,
     cues: ['Half-kneel, squeeze the glute of the back leg', 'Tuck your pelvis under and shift slightly forward', 'Feel it at the front of the back hip'] },
-  { id: 's-ham', name: 'Lying hamstring stretch with band', dose: '30s each leg', sec: 60,
+  { id: 's-ham', q: 'lying hamstring stretch with band', name: 'Lying hamstring stretch with band', dose: '30s each leg', sec: 60,
     cues: ['Lie on your back, band around one foot', 'Raise the straight leg until you feel a stretch', 'Other leg stays flat on the floor'] },
-  { id: 's-glute', name: 'Figure-4 glute stretch', dose: '30s each side', sec: 60,
+  { id: 's-glute', q: 'lying figure 4 glute stretch', name: 'Figure-4 glute stretch', dose: '30s each side', sec: 60,
     cues: ['Lie on your back, ankle over the opposite knee', 'Pull the bottom thigh toward your chest', 'Keep your head and shoulders relaxed on the floor'] },
-  { id: 's-openbook', name: 'Open-book rotation', dose: '8 each side', sec: 60,
+  { id: 's-openbook', q: 'open book thoracic rotation stretch', name: 'Open-book rotation', dose: '8 each side', sec: 60,
     cues: ['Lie on your side, knees bent and stacked, arms out in front', 'Open the top arm across to the other side, eyes follow the hand', 'Only go as far as the shoulder is comfortable'] },
 ];
 const TRAIN_SESSIONS = {
@@ -2770,6 +2778,21 @@ function trainFormatSets(sets, unit, timed) {
   if (!ws[0]) return reps + ' reps';
   if (ws.every(w => w === ws[0])) return `${ws[0]}${unit === 'kg' ? ' kg' : ''} × ${reps}`;
   return done.map(x => `${x.w || '–'}${unit === 'kg' ? 'kg' : ''}×${x.r}`).join(', ');
+}
+// Workout timer: stored as timestamps (not a running counter) so it keeps
+// going while the app is in the background, on YouTube, or reloaded.
+function trainElapsedSec(day, nowMs) {
+  if (!day || !day.startedAt) return 0;
+  const start = Date.parse(day.startedAt);
+  const end = day.finishedAt ? Date.parse(day.finishedAt) : nowMs;
+  if (isNaN(start) || isNaN(end)) return 0;
+  return Math.max(0, Math.round((end - start) / 1000));
+}
+function trainFormatDuration(sec) {
+  sec = Math.max(0, Math.floor(sec || 0));
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), x = sec % 60;
+  const mm = h ? String(m).padStart(2, '0') : String(m);
+  return (h ? h + ':' : '') + mm + ':' + String(x).padStart(2, '0');
 }
 // What each set's boxes pre-fill with: today's suggested load, and the reps
 // you did on that same set last time (empty the very first time).
@@ -2931,14 +2954,29 @@ function renderTrain() {
     ).join('') +
     `<div class="tx-rule">Pain rule: up to 3/10 during an exercise is fine if it settles by the next morning. A score of 4 means keep it light; 5 or more means stop that exercise for the day.</div>` +
     (day && day.done
-      ? `<div class="tx-done-banner">✓ Workout done. Nice work 💪🏻</div>`
+      ? `<div class="tx-done-banner">✓ Workout done${day.durationSec ? ' in ' + trainFormatDuration(day.durationSec) : ''}. Nice work 💪🏻
+           ${day.startedAt ? `<button class="tx-resume" onclick="trainResume()">Pressed it by mistake? Resume the timer</button>` : ''}</div>`
       : `<button class="btn btn-accent" style="width:100%;justify-content:center;margin-top:10px" onclick="trainFinish()">Finish workout</button>`);
 
   const stretch = trainSectionHead('stretch', '3', 'Stretch', `${est.stretch} min`, 'After the workout, not part of the 30') +
     TRAIN_STRETCH.map(x => trainCheckRowHTML('stretch', x, day, mode)).join('');
 
-  el.innerHTML = intro + `<div class="food-tabs">${pills}</div>` + modes + summary + banner +
+  const running = day && day.startedAt && !day.finishedAt;
+  const timer = running
+    ? `<div class="tx-timerbar"><div><div class="tx-timer-lbl">Workout time</div>${trainClockHTML(day)}</div><button class="btn btn-accent" onclick="trainFinish()">Finish workout</button></div>`
+    : (day && day.done ? '' : `<button class="tx-start" onclick="trainStart()">▶ Start workout</button>`);
+  el.innerHTML = intro + `<div class="food-tabs">${pills}</div>` + modes + summary + banner + timer +
     warm + work + stretch + trainHistoryHTML(dk);
+  trainEnsureTicker();
+}
+
+function trainVideoHTML(key, title, query, inputId, pinCall) {
+  const vid = ensureTrain().videos[key];
+  const search = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(query);
+  if (vid) return `<div class="tx-video"><iframe src="https://www.youtube-nocookie.com/embed/${vid}" allowfullscreen loading="lazy" title="${title} demo"></iframe></div>
+       <button class="btn btn-sm" onclick="trainClearVideo('${key}')" style="font-size:11px">Remove pinned video</button>`;
+  return `<a class="btn btn-sm" href="${search}" target="_blank" rel="noopener" style="text-decoration:none">▶ Watch how on YouTube</a>
+       <div class="tx-pin"><input type="text" id="${inputId}" placeholder="Paste a YouTube link to pin it here"><button class="btn btn-sm" onclick="${pinCall}">Pin</button></div>`;
 }
 
 function trainSectionHead(kind, num, title, time, sub) {
@@ -2953,11 +2991,12 @@ function trainCheckRowHTML(kind, item, day, mode) {
   const done = !!(day && day[kind] && day[kind][item.id]);
   const open = !!_trainOpen[item.id];
   const how = item.gym ? `<div style="margin-bottom:4px"><b>${mode === 'bands' ? item.bands : item.gym}</b></div>` : '';
+  const video = trainVideoHTML(item.id + ':all', item.name, item.q || item.name, 'tx-vid-' + item.id, `trainPinCheckVideo('${item.id}')`);
   return `<div class="tx-check-row ${done ? 'done' : ''}" id="tx-${item.id}">
     <button class="tx-tick ${done ? 'on' : ''}" onclick="trainToggleCheck('${kind}','${item.id}')" title="Done">✓</button>
-    <div style="flex:1;min-width:0;cursor:pointer" onclick="trainToggleHow('${item.id}')">
-      <div class="tx-name">${item.name} <span class="tx-dose">${item.dose}</span></div>
-      <div class="tx-how" style="display:${open ? 'block' : 'none'};margin:8px 0 0">${how}<ul>${item.cues.map(c => `<li>${c}</li>`).join('')}</ul></div>
+    <div style="flex:1;min-width:0">
+      <div class="tx-name" style="cursor:pointer" onclick="trainToggleHow('${item.id}')">${item.name} <span class="tx-dose">${item.dose}</span></div>
+      <div class="tx-how" style="display:${open ? 'block' : 'none'};margin:8px 0 0">${how}<ul>${item.cues.map(c => `<li>${c}</li>`).join('')}</ul>${video}</div>
     </div>
     <div class="tx-chev ${open ? 'open' : ''}" onclick="trainToggleHow('${item.id}')">▾</div>
   </div>`;
@@ -2994,14 +3033,7 @@ function trainExerciseHTML(exId, dk, flag, tag) {
   const pain = ex.shoulder ? `<div class="tx-pain"><span>Shoulder pain</span>${[0,1,2,3,4,5,6,7,8,9,10].map(n =>
       `<button class="${e.pain === n ? 'on' : ''} ${n >= 5 ? 'hi' : n === 4 ? 'mid' : ''}" onclick="trainSetPain('${exId}',${n})">${n}</button>`).join('')}</div>${trainPainNote(e.pain)}` : '';
   const open = !!_trainOpen[exId];
-  const vidKey = exId + ':' + variant;
-  const vid = state.train.videos[vidKey];
-  const search = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(v.name + ' exercise proper form');
-  const video = vid
-    ? `<div class="tx-video"><iframe src="https://www.youtube-nocookie.com/embed/${vid}" allowfullscreen loading="lazy" title="${v.name} demo"></iframe></div>
-       <button class="btn btn-sm" onclick="trainClearVideo('${vidKey}')" style="font-size:11px">Remove pinned video</button>`
-    : `<a class="btn btn-sm" href="${search}" target="_blank" rel="noopener" style="text-decoration:none">▶ Find a demo on YouTube</a>
-       <div class="tx-pin"><input type="text" id="tx-vid-${exId}" placeholder="Paste a YouTube link to pin it here"><button class="btn btn-sm" onclick="trainPinVideo('${exId}','${variant}')">Pin</button></div>`;
+  const video = trainVideoHTML(exId + ':' + variant, v.name, v.name + ' exercise proper form', 'tx-vid-' + exId, `trainPinVideo('${exId}','${variant}')`);
   const how = `<div class="tx-how" style="display:${open ? 'block' : 'none'}">
       <div class="tx-how-h">Form cues</div><ul>${v.cues.map(c => `<li>${c}</li>`).join('')}</ul>
       <div class="tx-how-h">Common mistakes</div><ul class="bad">${v.mistakes.map(c => `<li>${c}</li>`).join('')}</ul>
@@ -3040,7 +3072,7 @@ function trainHistoryHTML(today) {
     const maxPain = pains.length ? Math.max(...pains) : null;
     const label = new Date(dk + 'T00:00:00Z').toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
     const check = state.train.checks[addDaysDk(dk, 1)];
-    return `<div class="tx-hist"><b>${label}</b> · ${TRAIN_SESSIONS[d.session] ? TRAIN_SESSIONS[d.session].name : d.session} · ${d.mode === 'bands' ? 'bands' : 'gym'} · ${sets} sets${maxPain != null ? ` · shoulder ${maxPain}/10` : ''}${check ? ` · next day ${check}` : ''}</div>`;
+    return `<div class="tx-hist"><b>${label}</b> · ${TRAIN_SESSIONS[d.session] ? TRAIN_SESSIONS[d.session].name : d.session} · ${d.mode === 'bands' ? 'bands' : 'gym'} · ${sets} sets${d.durationSec ? ` · ${trainFormatDuration(d.durationSec)}` : ''}${maxPain != null ? ` · shoulder ${maxPain}/10` : ''}${check ? ` · next day ${check}` : ''}</div>`;
   }).join('');
 }
 
@@ -3140,17 +3172,67 @@ function trainPinVideo(exId, variant) {
 function trainClearVideo(key) {
   delete ensureTrain().videos[key];
   saveToSupabase();
-  trainRerenderCard(key.split(':')[0]);
+  const id = key.split(':')[0];
+  if (TRAIN_EX[id]) trainRerenderCard(id); else renderTrain();
+}
+function trainPinCheckVideo(id) {
+  const input = document.getElementById('tx-vid-' + id);
+  const vid = youtubeId(input && input.value);
+  if (!vid) { alert('That doesn\u2019t look like a YouTube link. Copy the link from the Share button and paste it here.'); return; }
+  ensureTrain().videos[id + ':all'] = vid;
+  saveToSupabase();
+  renderTrain();
+}
+function trainStart() {
+  const day = trainDay(trainTodayDk(), true);
+  if (!day.startedAt) day.startedAt = new Date().toISOString();
+  delete day.finishedAt;
+  day.done = false;
+  saveToSupabase();
+  renderTrain();
+  renderTodayTrainCard();
 }
 function trainFinish() {
   const day = trainDay(trainTodayDk(), true);
   const anyDone = Object.values(day.ex).some(e => (e.sets || []).some(s => s && s.done));
-  if (!anyDone && !confirm('No sets ticked yet. Mark the session done anyway?')) return;
+  if (!anyDone && !confirm('No sets ticked yet. Finish the workout anyway?')) return;
+  const now = new Date().toISOString();
+  if (day.startedAt && !day.finishedAt) day.finishedAt = now;
+  day.durationSec = trainElapsedSec(day, Date.now());
   day.done = true;
-  day.completedAt = new Date().toISOString();
+  day.completedAt = now;
   saveToSupabase();
   renderTrain();
   renderTodayTrainCard();
+}
+function trainResume() {
+  const day = trainDay(trainTodayDk(), true);
+  delete day.finishedAt;   // clock carries on from the original start
+  delete day.durationSec;
+  day.done = false;
+  saveToSupabase();
+  renderTrain();
+  renderTodayTrainCard();
+}
+let _trainTicker = null;
+function trainTickClocks() {
+  const els = document.querySelectorAll('.tx-clock[data-start]');
+  els.forEach(el => {
+    const sec = Math.max(0, Math.round((Date.now() - Number(el.dataset.start)) / 1000));
+    el.textContent = trainFormatDuration(sec);
+    el.classList.toggle('over', sec > TRAIN_MAX_MIN * 60);
+  });
+  if (!els.length && _trainTicker) { clearInterval(_trainTicker); _trainTicker = null; }
+}
+function trainEnsureTicker() {
+  if (!_trainTicker && document.querySelector('.tx-clock[data-start]')) _trainTicker = setInterval(trainTickClocks, 1000);
+  trainTickClocks();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) trainEnsureTicker(); });
+function trainClockHTML(day) {
+  if (!day || !day.startedAt) return '';
+  if (day.finishedAt) return `<span class="tx-clock">${trainFormatDuration(trainElapsedSec(day, Date.now()))}</span>`;
+  return `<span class="tx-clock" data-start="${Date.parse(day.startedAt)}">${trainFormatDuration(trainElapsedSec(day, Date.now()))}</span>`;
 }
 function trainShoulderCheck(answer) {
   ensureTrain().checks[trainTodayDk()] = answer;
@@ -3184,7 +3266,9 @@ function renderTodayTrainCard() {
     const sessDef = TRAIN_SESSIONS[s];
     const doneSets = day ? Object.values(day.ex || {}).reduce((n, e) => n + (e.sets || []).filter(x => x && x.done).length, 0) : 0;
     const est = trainEstimateMinutes(s);
-    const status = day && day.done ? '✓ Done' : doneSets ? `${doneSets} sets logged` : `Warm-up + ${trainSessionExercises(s).length} exercises · ${est.total} min`;
+    const status = day && day.done ? `✓ Done${day.durationSec ? ' in ' + trainFormatDuration(day.durationSec) : ''}`
+      : day && day.startedAt ? `⏱ In progress · ${trainClockHTML(day)}`
+      : doneSets ? `${doneSets} sets logged` : `Warm-up + ${trainSessionExercises(s).length} exercises · ${est.total} min`;
     parts.push(`<div class="tx-today-row" onclick="showPage('train')">
       <div style="font-size:22px">🏋️</div>
       <div style="flex:1;min-width:0">
@@ -3195,6 +3279,7 @@ function renderTodayTrainCard() {
     </div>`);
   }
   el.innerHTML = parts.length ? `<div class="card mb-12"><div class="card-label">Training</div>${parts.join('')}</div>` : '';
+  trainEnsureTicker();
 }
 
 // ── Nutrition targets (calories + protein / carbs / fat) ──
@@ -8680,7 +8765,7 @@ if (document.readyState === 'loading') {
 </script>
 
 <!-- Build info -->
-<div style="text-align:center;padding:12px;font-size:11px;color:var(--text3);opacity:0.6">Lumio v5.90 · 22 Dec 2026 2:20 PM AEDT</div>
+<div style="text-align:center;padding:12px;font-size:11px;color:var(--text3);opacity:0.6">Lumio v5.91 · 22 Dec 2026 2:26 PM AEDT</div>
 
 </body>
 </html>
