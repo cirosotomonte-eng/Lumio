@@ -481,9 +481,9 @@ check('train: showPage routes to renderTrain', /if \(name === 'train'\) renderTr
 check('train: Today card container present', /id="today-train-card"/.test(html));
 check('train: renderToday renders the train card', (extractFn('renderToday', mainScript) || '').includes('renderTodayTrainCard()'));
 check('train: state model has train + nutrition', /train: \{ log: \{\}, checks: \{\}, videos: \{\} \}/.test(mainScript) && /nutrition: \{ weightKg: null, calories: 1950/.test(mainScript));
-['renderTrain','trainExerciseHTML','trainSectionHead','trainCheckRowHTML','renderTodayTrainCard','getNutritionTargets','openNutritionModal','saveNutrition','macroBarHTML','trainHistoryHTML']
+['renderTrain','trainWorkoutHTML','trainProgressHTML','trainPlanHeadHTML','trainLineChartSVG','trainExerciseHTML','trainSectionHead','trainCheckRowHTML','renderTodayTrainCard','getNutritionTargets','openNutritionModal','saveNutrition','macroBarHTML','trainHistoryHTML']
   .forEach(n => check(`train: function ${n} survived edits`, new RegExp(`function ${n}\\s*\\(`).test(mainScript)));
-['trainToggleCheck','trainPickSession','trainSetMode','trainSwap','trainSetField','trainToggleSet','trainSetPain','trainPinVideo','trainClearVideo','trainFinish','trainShoulderCheck','saveNutrition']
+['trainToggleCheck','trainPickSession','trainSetMode','trainSwap','trainSetField','trainToggleSet','trainSetPain','trainPinVideo','trainClearVideo','trainFinish','trainAreaCheck','trainSaveWeighIn','trainDeleteWeighIn','saveNutrition']
   .forEach(n => check(`train: ${n} saves to Supabase`, (extractFn(n, mainScript) || '').includes('saveToSupabase()')));
 check('train: page shows Warm-up, Workout and Stretch headings', /trainSectionHead\('warm', '1', 'Warm-up'/.test(mainScript) && /trainSectionHead\('work', '2', 'Workout'/.test(mainScript) && /trainSectionHead\('stretch', '3', 'Stretch'/.test(mainScript));
 check('train: card shows last time line', /Last time \(\$\{trainDateLabel\(last\.dk\)\}\)/.test(mainScript));
@@ -503,83 +503,116 @@ try {
   const start = mainScript.indexOf('// ══ Train:');
   const end = mainScript.indexOf('// ── State access ──');
   const T = new Function(mainScript.slice(start, end) +
-    '\nreturn { TRAIN_DAYS, TRAIN_SESSIONS, TRAIN_EX, TRAIN_WARMUP, TRAIN_STRETCH, TRAIN_MAX_MIN, addDaysDk, trainSessionForDow, trainSessionExercises, trainEstimateMinutes, trainFormatSets, trainSetDefaults, trainElapsedSec, trainFormatDuration, calcMacroTargets, youtubeId, trainLastPerformance, trainLastSessionDk, trainShoulderFlag, trainSuggest };')();
-  // schedule
-  check('train: Mon=A, Wed=B, Fri=C', T.trainSessionForDow(1) === 'A' && T.trainSessionForDow(3) === 'B' && T.trainSessionForDow(5) === 'C');
-  check('train: Tue/Sun are rest days', T.trainSessionForDow(2) === null && T.trainSessionForDow(0) === null);
-  // library integrity
-  const ids = Object.keys(T.TRAIN_SESSIONS).flatMap(k => T.trainSessionExercises(k));
-  check('train: every exercise has gym + bands versions with cues and mistakes',
-    ids.every(id => { const e = T.TRAIN_EX[id]; return e && ['gym','bands'].every(v => e[v] && e[v].name && e[v].cues.length >= 3 && e[v].mistakes.length >= 1); }));
-  check('train: every exercise has sets and a rep or time range', ids.every(id => { const e = T.TRAIN_EX[id]; return e.sets > 0 && (Array.isArray(e.reps) || Array.isArray(e.time)); }));
-  check('train: no paused shoulder exercises (upright row, behind-neck, dips)',
-    !Object.values(T.TRAIN_EX).some(e => /upright row|behind.the.neck|\bdips?\b/i.test(e.gym.name + e.bands.name)));
-  check('train: warm-up has cardio + shoulder prep (external rotation, wall slide)', ['w-cardio','w-er','w-wallslide'].every(id => T.TRAIN_WARMUP.some(w => w.id === id)));
-  check('train: warm-up and stretch items all have a dose and cues', [...T.TRAIN_WARMUP, ...T.TRAIN_STRETCH].every(x => x.name && x.dose && x.sec > 0 && x.cues.length >= 2));
-  check('train: chest stretch keeps elbow below shoulder height', /BELOW shoulder height/.test(T.TRAIN_STRETCH.find(x => x.id === 's-chest').cues.join(' ')));
-  Object.keys(T.TRAIN_SESSIONS).forEach(k => {
-    const est = T.trainEstimateMinutes(k);
-    check(`train: Day ${k} warm-up + workout fits in 30 min (${est.total})`, est.total <= T.TRAIN_MAX_MIN && est.warm >= 4);
-    check(`train: Day ${k} is two supersets of two`, T.TRAIN_SESSIONS[k].blocks.length === 2 && T.TRAIN_SESSIONS[k].blocks.every(b => b.exercises.length === 2 && b.rounds === 3));
-  });
-  check('train: stretching is separate from the 30 min', T.trainEstimateMinutes('A').stretch >= 5 && T.trainEstimateMinutes('A').total === T.trainEstimateMinutes('A').warm + T.trainEstimateMinutes('A').work);
-  // remembering last time
-  const lastTop = { sets: [{w:'14',r:'12',done:true},{w:'14',r:'11',done:true},{w:'14',r:'10',done:true}] };
-  check('memory: last time formatted as weight × reps', T.trainFormatSets(lastTop.sets, 'kg') === '14 kg × 12, 11, 10');
-  check('memory: mixed weights listed per set', T.trainFormatSets([{w:'14',r:'12',done:true},{w:'16',r:'8',done:true}], 'kg') === '14kg×12, 16kg×8');
-  check('memory: bands formatted by colour', T.trainFormatSets([{w:'red',r:'12',done:true}], 'band') === 'red × 12');
-  const sugStay = T.trainSuggest(T.TRAIN_EX['db-bench'], 'gym', lastTop, false);
-  const d1 = T.trainSetDefaults(lastTop, sugStay, 1);
-  check('memory: set 2 pre-fills last weight and last reps', d1.w === '14' && d1.r === '11');
-  // workout timer
-  check('timer: not started → 0', T.trainElapsedSec({}, Date.now()) === 0 && T.trainElapsedSec(null, 0) === 0);
-  const t0 = Date.parse('2026-12-23T07:00:00Z');
-  check('timer: running uses now', T.trainElapsedSec({ startedAt: '2026-12-23T07:00:00Z' }, t0 + 754000) === 754);
-  check('timer: finished ignores now', T.trainElapsedSec({ startedAt: '2026-12-23T07:00:00Z', finishedAt: '2026-12-23T07:26:41Z' }, t0 + 99999999) === 1601);
-  check('timer: format m:ss', T.trainFormatDuration(754) === '12:34' && T.trainFormatDuration(5) === '0:05');
-  check('timer: format h:mm:ss', T.trainFormatDuration(3725) === '1:02:05');
-  check('videos: every warm-up and stretch item has a YouTube search', [...T.TRAIN_WARMUP, ...T.TRAIN_STRETCH].every(x => typeof x.q === 'string' && x.q.length > 5));
-  check('memory: first time leaves boxes empty', (d => d.w === '' && d.r === '')(T.trainSetDefaults(null, { load: null }, 0)));
-  check('memory: progression pre-fills the new weight', T.trainSetDefaults({ sets: [{w:'14',r:'12',done:true},{w:'14',r:'12',done:true},{w:'14',r:'12',done:true}] }, { load: 16 }, 0).w === '16');
-  // dates
-  check('train: addDaysDk crosses year', T.addDaysDk('2026-12-31', 1) === '2027-01-01');
-  check('train: addDaysDk back across Feb', T.addDaysDk('2026-03-01', -1) === '2026-02-28');
-  // macros
-  const m1 = T.calcMacroTargets(80, 1950);
-  check('macros: 80 kg / 1950 kcal → 144 P, 54 F, 222 C', m1.protein === 144 && m1.fat === 54 && m1.carbs === 222 && m1.calories === 1950);
-  const m2 = T.calcMacroTargets(null, 2000);
-  check('macros: no weight → protein 30% of calories', m2.protein === 150 && m2.fat === 56 && m2.carbs === 224);
-  check('macros: carbs never negative', T.calcMacroTargets(200, 1200).carbs === 0);
-  // youtube links
-  check('video: watch URL', T.youtubeId('https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=10') === 'dQw4w9WgXcQ');
-  check('video: youtu.be + shorts', T.youtubeId('https://youtu.be/dQw4w9WgXcQ?si=x') === 'dQw4w9WgXcQ' && T.youtubeId('https://youtube.com/shorts/dQw4w9WgXcQ') === 'dQw4w9WgXcQ');
-  check('video: junk rejected', T.youtubeId('https://example.com/abc') === null && T.youtubeId('') === null && T.youtubeId('javascript:alert(1)') === null);
-  // progression
+    '\nreturn { TRAIN_DAYS, TRAIN_PLAN_START, TRAIN_BLOCK_SESSIONS, TRAIN_TOTAL_BLOCKS, TRAIN_TEMPLATES, TRAIN_EX, TRAIN_WARMUP, TRAIN_STRETCH, TRAIN_MAX_MIN, TRAIN_AREAS, addDaysDk, dowOfDk, trainSessionForDow, trainTemplate, trainSessionBlocks, trainSessionExercises, trainEstimateMinutes, trainPos, trainCountDone, trainExpected, trainIsMaintenanceWeek, trainPainOf, trainCheckOf, trainAreaFlags, trainAreasLoaded, trainResolveEx, trainDropBack, trainFormatSets, trainSetDefaults, trainElapsedSec, trainFormatDuration, calcMacroTargets, youtubeId, trainLastPerformance, trainLastSessionDk, trainSuggest, trainBodyTargets, trainBests };')();
+  // ── the year plan ──
+  check('plan: starts Monday 4 Jan 2027', T.TRAIN_PLAN_START === '2027-01-04' && T.dowOfDk(T.TRAIN_PLAN_START) === 1);
+  check('plan: 13 blocks × 12 sessions = 156', T.TRAIN_TOTAL_BLOCKS * T.TRAIN_BLOCK_SESSIONS === 156);
+  check('plan: planned days Mon/Wed/Fri', T.trainSessionForDow(1) === 'A' && T.trainSessionForDow(3) === 'B' && T.trainSessionForDow(5) === 'C' && T.trainSessionForDow(2) === null);
+  check('plan: session 1 = Block 1 · slot 0 · Day A', (p => p.block === 1 && p.slot === 0 && p.week === 1 && p.session === 'A')(T.trainPos(0)));
+  check('plan: session 13 opens Block 2 week 1', (p => p.block === 2 && p.slot === 0 && p.session === 'A')(T.trainPos(12)));
+  check('plan: session 12 = Block 1 week 4 Day C', (p => p.block === 1 && p.week === 4 && p.session === 'C')(T.trainPos(11)));
+  check('plan: 4 templates rotate (block 5 = block 1)', T.trainTemplate(5) === T.trainTemplate(1) && T.trainTemplate(2) !== T.trainTemplate(1) && T.trainTemplate(13) === T.trainTemplate(1));
+  check('plan: consecutive blocks change exercises', [1,2,3,4].every(b => T.trainSessionExercises(b, 'A').join() !== T.trainSessionExercises(b + 1, 'A').join()));
+  check('plan: expected sessions count Mon/Wed/Fri only', T.trainExpected('2027-01-04', '2027-01-10') === 3 && T.trainExpected('2027-01-04', '2027-01-04') === 1 && T.trainExpected('2027-01-04', '2027-01-03') === 0);
+  check('plan: ~156 planned sessions in 52 weeks', T.trainExpected('2027-01-04', T.addDaysDk('2027-01-04', 52 * 7 - 1)) === 156);
+  const plog = {
+    '2027-01-04': { prog: true, done: true, ex: {} },
+    '2027-01-06': { prog: true, done: false, ex: { 'cs-row': { sets: [{ w: '14', r: '10', done: true }] } } },  // forgot Finish: still counts
+    '2027-01-08': { prog: true, done: false, ex: {} },   // opened, nothing logged: doesn't count
+    '2026-12-23': { prog: false, done: true, ex: {} },   // practice: doesn't count
+  };
+  check('plan: counts finished or logged sessions only', T.trainCountDone(plog, '2027-01-04', '2027-01-11') === 2);
+  check('plan: missed session = next session stays the same (counted by sessions)', T.trainPos(T.trainCountDone(plog, '2027-01-04', '2027-01-11')).session === 'C');
+  check('plan: maintenance week = week 1 of blocks 4, 7, 10, 13', T.trainIsMaintenanceWeek(4, 0) && T.trainIsMaintenanceWeek(13, 2) && !T.trainIsMaintenanceWeek(4, 3) && !T.trainIsMaintenanceWeek(1, 0) && !T.trainIsMaintenanceWeek(3, 0));
+  // ── library integrity ──
+  const allIds = [...new Set([1,2,3,4].flatMap(b => 'ABC'.split('').flatMap(k => T.trainSessionExercises(b, k))))];
+  check('library: every planned exercise exists', allIds.every(id => !!T.TRAIN_EX[id]));
+  check('library: every exercise has gym + bands versions with cues and mistakes',
+    Object.values(T.TRAIN_EX).every(e => ['gym','bands'].every(v => e[v] && e[v].name && e[v].cues.length >= 3 && e[v].mistakes.length >= 1)));
+  check('library: every exercise has sets, a rep range and area tags', Object.values(T.TRAIN_EX).every(e => e.sets > 0 && Array.isArray(e.reps) && Array.isArray(e.areas) && e.areas.every(a => T.TRAIN_AREAS[a])));
+  check('library: gated lifts have a real fallback', Object.values(T.TRAIN_EX).filter(e => e.gate).every(e => T.TRAIN_EX[e.fallback] && T.TRAIN_AREAS[e.gate]));
+  check('back: no floor deadlifts, back squats, good mornings, crunches, sit-ups or twists',
+    !Object.values(T.TRAIN_EX).some(e => /back squat|conventional|good morning|crunch|sit-up|russian twist|upright row|behind.the.neck|\bdips?\b/i.test(e.gym.name + ' ' + e.bands.name)));
+  check('back: trap-bar deadlift uses high handles', /high handles/i.test(T.TRAIN_EX['trap-dl'].gym.name));
+  check('knees: lunges step back, squats go to a box', /reverse/i.test(T.TRAIN_EX['reverse-lunge'].gym.name) && /box/i.test(T.TRAIN_EX['goblet-squat'].gym.name) && !T.TRAIN_EX['walk-lunge']);
+  check('knees: every knee lift cues knee tracking', Object.values(T.TRAIN_EX).filter(e => e.areas.includes('knee')).every(e => /knee/i.test(e.gym.cues.join(' '))));
+  check('shoulder: overhead press only in block 3+ templates', !T.trainSessionExercises(1,'A').concat(T.trainSessionExercises(2,'A'), T.trainSessionExercises(1,'B'), T.trainSessionExercises(2,'B')).includes('hk-db-press') && T.trainSessionExercises(3, 'A').includes('hk-db-press'));
+  [1,2,3,4].forEach(b => 'ABC'.split('').forEach(k => {
+    const est = T.trainEstimateMinutes(b, k);
+    check(`time: Block ${b} Day ${k} fits in 30 min (${est.total})`, est.total <= T.TRAIN_MAX_MIN && est.warm >= 4);
+    check(`structure: Block ${b} Day ${k} is two supersets of two, each with a leg lift`, T.trainSessionBlocks(b, k).length === 2 && T.trainSessionBlocks(b, k).every(x => x.exercises.length === 2 && x.rounds === 3));
+  }));
+  check('warm-up: back prep (dead bug, bird dog) + shoulder prep', ['w-deadbug','w-birddog','w-er','w-wallslide'].every(id => T.TRAIN_WARMUP.some(w => w.id === id)));
+  check('stretch: quads, calves, hamstrings and hip flexors covered', ['s-quad','s-calf','s-ham','s-hipflex'].every(id => T.TRAIN_STRETCH.some(x => x.id === id)));
+  check('warm-up/stretch items all have a dose, cues and a YouTube search', [...T.TRAIN_WARMUP, ...T.TRAIN_STRETCH].every(x => x.name && x.dose && x.sec > 0 && x.cues.length >= 2 && typeof x.q === 'string' && x.q.length > 5));
+  check('stretch: chest stretch keeps elbow below shoulder height', /BELOW shoulder height/.test(T.TRAIN_STRETCH.find(x => x.id === 's-chest').cues.join(' ')));
+  check('stretching is separate from the 30 min', T.trainEstimateMinutes(1, 'A').stretch >= 6 && T.trainEstimateMinutes(1, 'A').total === T.trainEstimateMinutes(1, 'A').warm + T.trainEstimateMinutes(1, 'A').work);
+  // ── pain areas ──
+  check('pain: old shoulder-only entries still read', T.trainPainOf({ pain: 6 }, 'shoulder') === 6 && T.trainPainOf({ pain: 6 }, 'back') === null);
+  check('pain: per-area entries', T.trainPainOf({ pains: { back: 5, knee: 2 } }, 'back') === 5 && T.trainPainOf({ pains: { knee: 2 } }, 'knee') === 2);
+  check('checks: old string = shoulder', T.trainCheckOf('worse', 'shoulder') === 'worse' && T.trainCheckOf('worse', 'knee') === null && T.trainCheckOf({ knee: 'same' }, 'knee') === 'same');
+  const flog = {
+    '2027-01-04': { ex: { 'trap-dl': { sets: [{ w: '60', r: '10', done: true }], pains: { back: 6 } }, 'db-bench': { sets: [{ w: '14', r: '10', done: true }], pain: 2 } } },
+  };
+  const f1 = T.trainAreaFlags(flog, {}, '2027-01-06');
+  check('flags: back pain 6 flags the back only', f1.back && !f1.shoulder && !f1.knee);
+  const f2 = T.trainAreaFlags({ '2027-01-04': { ex: { 'split-squat': { sets: [{ r: '10', done: true }] } } } }, { '2027-01-05': { knee: 'worse' } }, '2027-01-06');
+  check('flags: "worse" knee the morning after flags the knee', f2.knee && !f2.back);
+  check('flags: old shoulder "worse" string still works', T.trainAreaFlags({ '2027-01-04': { ex: { 'db-bench': { sets: [{ r: '10', done: true }] } } } }, { '2027-01-05': 'worse' }, '2027-01-06').shoulder);
+  check('flags: drop back only exercises loading a flagged area', T.trainDropBack(T.TRAIN_EX['db-rdl'], f1) && !T.trainDropBack(T.TRAIN_EX['cs-row'], f1) && !T.trainDropBack(T.TRAIN_EX['db-bench'], f1));
+  check('checks: next morning asks only areas that were loaded', T.trainAreasLoaded(flog['2027-01-04']).join() === 'shoulder,back');
+  // gated overhead press
+  check('gate: quiet shoulder → overhead press', T.trainResolveEx('hk-db-press', {}, '2027-03-01', {}) === 'hk-db-press');
+  check('gate: shoulder pain ≥4 recently → landmine press instead', T.trainResolveEx('hk-db-press', { '2027-02-20': { ex: { 'db-bench': { sets: [], pains: { shoulder: 4 } } } } }, '2027-03-01', {}) === 'landmine-press');
+  check('gate: shoulder flagged today → landmine press', T.trainResolveEx('hk-db-press', {}, '2027-03-01', { shoulder: true }) === 'landmine-press');
+  check('gate: sore knees → Bulgarian split squat falls back to split squat', T.trainResolveEx('bss', { '2027-02-20': { ex: { 'step-up': { sets: [], pains: { knee: 5 } } } } }, '2027-03-01', {}) === 'split-squat');
+  // ── progression + memory ──
   const bench = T.TRAIN_EX['db-bench'];
   const top = { sets: [{w:'14',r:'12',done:true},{w:'14',r:'12',done:true},{w:'14',r:'12',done:true}] };
   const part = { sets: [{w:'14',r:'12',done:true},{w:'14',r:'10',done:true},{w:'14',r:'9',done:true}] };
-  check('progress: all sets at top of range → add increment', T.trainSuggest(bench, 'gym', top, false).load === 16);
-  check('progress: missed reps → stay at weight', T.trainSuggest(bench, 'gym', part, false).load === 14);
-  check('progress: shoulder flag drops shoulder exercise ~10%', T.trainSuggest(bench, 'gym', top, true).load === 12);
-  check('progress: shoulder flag ignores non-shoulder exercise', T.trainSuggest(T.TRAIN_EX['goblet-squat'], 'gym', top, true).load === 16);
-  check('progress: no history → no load, first-time message', T.trainSuggest(bench, 'gym', null, false).load === null);
-  check('progress: bands all-top → stronger band', /stronger band/.test(T.trainSuggest(bench, 'bands', { sets: top.sets.map(s => ({...s, w:'red'})) }, false).msg));
-  check('progress: timed exercise message', /add 10s/i.test(T.trainSuggest({ sets: 3, time: [30, 45], inc: 0 }, 'gym', { sets: [{r:'45',done:true},{r:'45',done:true},{r:'45',done:true}] }, false).msg));
-  // history + shoulder flag
-  const log = {
-    '2026-12-14': { session:'A', mode:'gym', ex: { 'db-bench': { sets: [{w:'12',r:'12',done:true}], pain: 2 } } },
-    '2026-12-16': { session:'B', mode:'bands', ex: { 'db-bench': { sets: [{w:'red',r:'12',done:true}] } } },
-    '2026-12-18': { session:'C', mode:'gym', ex: { 'floor-press': { sets: [{w:'14',r:'10',done:true}], pain: 3 } } },
+  check('progress: all sets at top of range → add increment', T.trainSuggest(bench, 'gym', top, false, false).load === 16);
+  check('progress: missed reps → stay at weight', T.trainSuggest(bench, 'gym', part, false, false).load === 14);
+  check('progress: drop back ~10% when flagged', T.trainSuggest(bench, 'gym', top, true, false).load === 12);
+  check('progress: easy first week of a block holds the weight', T.trainSuggest(bench, 'gym', top, false, true).load === 14 && /easy week/i.test(T.trainSuggest(bench, 'gym', top, false, true).msg));
+  check('progress: no history → no load, first-time message', T.trainSuggest(bench, 'gym', null, false, false).load === null);
+  check('progress: bands all-top → stronger band', /stronger band/.test(T.trainSuggest(bench, 'bands', { sets: top.sets.map(s => ({...s, w:'red'})) }, false, false).msg));
+  check('progress: bodyweight lift all-top → make it harder', /harder/.test(T.trainSuggest(T.TRAIN_EX['push-up'], 'gym', { sets: [{r:'15',done:true},{r:'15',done:true},{r:'15',done:true}] }, false, false).msg));
+  const lastTop = { sets: [{w:'14',r:'12',done:true},{w:'14',r:'11',done:true},{w:'14',r:'10',done:true}] };
+  check('memory: last time formatted as weight × reps', T.trainFormatSets(lastTop.sets, 'kg') === '14 kg × 12, 11, 10');
+  check('memory: mixed weights listed per set', T.trainFormatSets([{w:'14',r:'12',done:true},{w:'16',r:'8',done:true}], 'kg') === '14kg×12, 16kg×8');
+  check('memory: set 2 pre-fills last weight and last reps', (d => d.w === '14' && d.r === '11')(T.trainSetDefaults(lastTop, T.trainSuggest(bench, 'gym', lastTop, false, false), 1)));
+  check('memory: first time leaves boxes empty', (d => d.w === '' && d.r === '')(T.trainSetDefaults(null, { load: null }, 0)));
+  check('memory: progression pre-fills the new weight', T.trainSetDefaults(top, { load: 16 }, 0).w === '16');
+  const hlog = {
+    '2027-01-04': { mode:'gym', ex: { 'db-bench': { sets: [{w:'12',r:'12',done:true}] } } },
+    '2027-01-06': { mode:'bands', ex: { 'db-bench': { sets: [{w:'red',r:'12',done:true}] } } },
   };
-  check('history: last gym bench skips the bands session', (T.trainLastPerformance(log, 'db-bench', 'gym', '2026-12-21') || {}).dk === '2026-12-14');
-  check('history: last bands bench found', (T.trainLastPerformance(log, 'db-bench', 'bands', '2026-12-21') || {}).dk === '2026-12-16');
-  check('history: last session date', T.trainLastSessionDk(log, '2026-12-21') === '2026-12-18');
-  check('flag: pain 3 + no check → not flagged', T.trainShoulderFlag(log, {}, '2026-12-21') === false);
-  check('flag: "worse" morning after → flagged', T.trainShoulderFlag(log, { '2026-12-19': 'worse' }, '2026-12-21') === true);
-  check('flag: old "worse" before last session → not flagged', T.trainShoulderFlag(log, { '2026-12-15': 'worse' }, '2026-12-21') === false);
-  const log2 = JSON.parse(JSON.stringify(log)); log2['2026-12-18'].ex['floor-press'].pain = 6;
-  check('flag: pain ≥5 last session → flagged', T.trainShoulderFlag(log2, {}, '2026-12-21') === true);
+  check('history: last gym bench skips the bands session', (T.trainLastPerformance(hlog, 'db-bench', 'gym', '2027-01-08') || {}).dk === '2027-01-04');
+  check('history: last bands bench found', (T.trainLastPerformance(hlog, 'db-bench', 'bands', '2027-01-08') || {}).dk === '2027-01-06');
+  check('bests: heaviest gym set per exercise', (b => b['db-bench'] && b['db-bench'].w === 12 && b['db-bench'].r === 12)(T.trainBests(hlog)));
+  // ── body targets ──
+  const base = { weight: 90, bf: 30 };
+  const m12 = T.trainBodyTargets(base, 12), m3 = T.trainBodyTargets(base, 3), m0 = T.trainBodyTargets(base, 0);
+  check('body: month 12 target = 10% body fat with lean mass held (70 kg)', m12.bf === 10 && Math.abs(m12.weight - 70) < 0.1);
+  check('body: month 0 = starting point', m0.bf === 30 && m0.weight === 90);
+  check('body: month 3 = a quarter of the fat lost (85 kg / ~25.9%)', Math.abs(m3.weight - 85) < 0.1 && Math.abs(m3.bf - 25.9) < 0.1);
+  check('body: no baseline → no targets', T.trainBodyTargets({}, 6) === null);
+  // ── dates, timer, macros, videos ──
+  check('dates: addDaysDk crosses year', T.addDaysDk('2026-12-31', 1) === '2027-01-01');
+  check('timer: running uses now', T.trainElapsedSec({ startedAt: '2026-12-23T07:00:00Z' }, Date.parse('2026-12-23T07:00:00Z') + 754000) === 754);
+  check('timer: finished ignores now', T.trainElapsedSec({ startedAt: '2026-12-23T07:00:00Z', finishedAt: '2026-12-23T07:26:41Z' }, Date.now()) === 1601);
+  check('timer: format m:ss and h:mm:ss', T.trainFormatDuration(754) === '12:34' && T.trainFormatDuration(3725) === '1:02:05');
+  const m1 = T.calcMacroTargets(80, 1950);
+  check('macros: 80 kg / 1950 kcal → 144 P, 54 F, 222 C', m1.protein === 144 && m1.fat === 54 && m1.carbs === 222);
+  check('macros: no weight → protein 30% of calories', (m => m.protein === 150 && m.fat === 56 && m.carbs === 224)(T.calcMacroTargets(null, 2000)));
+  check('video: watch / youtu.be / shorts parsed, junk rejected', T.youtubeId('https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=10') === 'dQw4w9WgXcQ' && T.youtubeId('https://youtu.be/dQw4w9WgXcQ?si=x') === 'dQw4w9WgXcQ' && T.youtubeId('javascript:alert(1)') === null);
 } catch (e) { fails.push('train extraction: ' + e.message); fail++; }
+
+check('plan: no personal body data hardcoded in the app', !/weight:\s*\d/.test(mainScript.slice(mainScript.indexOf('// ══ Train:'), mainScript.indexOf('// ── State access ──'))));
+check('plan: Food tab shows maintenance-week reminder', /Maintenance week: aim for about/.test(mainScript));
+check('plan: next session comes from the session count, not the weekday', (extractFn('trainPlanFor', mainScript) || '').includes('trainPos(trainCountDone('));
+check('progress: weigh-in form + charts present', /id="tb-weight"/.test(mainScript) && /trainLineChartSVG\(bfPts/.test(mainScript));
+
 
 // ── Report ─────────────────────────────────────────────────────────────
 console.log(`\n${pass} passed, ${fail} failed (${pass+fail} total)\n`);

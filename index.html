@@ -1183,6 +1183,42 @@ label { font-size: 13px; color: var(--text2); display: block; margin-bottom: 5px
 .tx-clock { font-variant-numeric: tabular-nums; }
 .tx-clock.over { color: #f0b860; }
 .tx-resume { display: block; margin: 6px auto 0; border: none; background: none; color: var(--accent2); font-family: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }
+.tx-plan { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--rad-lg); padding: 14px 16px; margin-bottom: 12px; }
+.tx-plan-top { font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; color: var(--text); }
+.tx-plan-sub { font-size: 13px; color: var(--text2); margin-top: 2px; line-height: 1.45; }
+.tx-dots { display: flex; gap: 6px; margin: 12px 0 10px; }
+.tx-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--border); flex-shrink: 0; }
+.tx-dot.on { background: var(--accent2); }
+.tx-dot.now { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--accent2); }
+.tx-dot.gap { margin-right: 6px; }
+.tx-st { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 100px; display: inline-block; }
+.tx-st.ok { color: var(--accent2); background: var(--accent2-bg); }
+.tx-st.ahead { color: var(--accent2); background: var(--accent2-bg); }
+.tx-st.behind { color: var(--accent); background: var(--accent-bg); }
+.tx-big { font-family: 'Space Grotesk', sans-serif; font-size: 34px; font-weight: 700; color: var(--text); line-height: 1.1; }
+.tx-big span { font-size: 15px; font-weight: 500; color: var(--text2); }
+.tx-bar { height: 8px; background: var(--border); border-radius: 100px; overflow: hidden; margin: 10px 0; }
+.tx-bar div { height: 100%; background: var(--accent2); border-radius: 100px; }
+.tx-blocks { display: flex; gap: 3px; height: 26px; }
+.tx-blk { flex: 1; background: var(--surface2); border-radius: 4px; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; }
+.tx-blk div { background: var(--accent2); }
+.tx-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.tx-stat { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--rad); padding: 10px 12px; min-width: 0; }
+.tx-stat-v { font-size: 17px; font-weight: 700; color: var(--text); }
+.tx-stat-l { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.tx-delta { font-weight: 600; color: var(--text2); }
+.tx-chart { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--rad-lg); padding: 12px 12px 6px; margin-top: 10px; }
+.tx-chart-h { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.tx-chart-h span { font-weight: 400; font-size: 11px; color: var(--text3); margin-left: 4px; }
+.tx-miles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tx-mile { background: var(--surface2); border-radius: var(--rad); padding: 8px 12px; font-size: 12px; color: var(--text2); display: flex; flex-direction: column; gap: 2px; }
+.tx-mile b { color: var(--text); font-size: 13px; }
+.tx-form { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--rad-lg); padding: 12px 14px; margin-bottom: 8px; }
+.tx-form-row { display: flex; gap: 10px; margin-bottom: 10px; }
+.tx-form-row label { flex: 1; min-width: 0; font-size: 11px; color: var(--text3); display: flex; flex-direction: column; gap: 4px; }
+.tx-form-row input { font-size: 15px; padding: 8px 10px; }
+.tx-check-area { display: flex; align-items: center; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.tx-check-area span { font-size: 13px; color: var(--text2); width: 82px; }
 .tx-summary { font-size: 12.5px; color: var(--text2); margin-bottom: 12px; }
 .tx-sec { display: flex; align-items: center; gap: 12px; margin: 22px 0 10px; padding: 12px 14px; border-radius: var(--rad-lg); }
 .tx-sec.warm { background: var(--accent-bg); }
@@ -2163,7 +2199,7 @@ html[data-theme="dark"] .tx-sec.stretch { background: #2e2638; }
     </div>
 
     <div class="settings-version">
-      <div class="settings-version-num" id="settings-version-num">Lumio v5.91</div>
+      <div class="settings-version-num" id="settings-version-num">Lumio v5.92</div>
       <div class="settings-version-time" id="settings-version-time">03 Sep 2026 3:53 PM AEST</div>
       <button id="settings-update-btn" onclick="checkForUpdateManual()" style="margin-top:10px;font-size:12px;color:var(--text3);border:0.5px solid var(--border);background:var(--surface2);border-radius:100px;padding:5px 14px;cursor:pointer;font-family:inherit;transition:all 0.15s">
         Check for update
@@ -2178,9 +2214,9 @@ html[data-theme="dark"] .tx-sec.stretch { background: #2e2638; }
 const SUPABASE_URL = 'https://ioholexvctxandkzcjbu.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlvaG9sZXh2Y3R4YW5ka3pjamJ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYyNDEyMDYsImV4cCI6MjA5MTgxNzIwNn0.9aXQQRJ5RVnTFxyyPGj9obEWWPGJppb9k_AXN31mrz8';
 const TABLE = 'lumio_data';
-const BUILD = 'v5.91 · 22 Dec 2026 2:26 PM AEDT';
-const BUILD_VERSION = 'v5.91';
-const BUILD_DISPLAY = '22 Dec 2026 2:26 PM AEDT';
+const BUILD = 'v5.92 · 22 Dec 2026 3:24 PM AEDT';
+const BUILD_VERSION = 'v5.92';
+const BUILD_DISPLAY = '22 Dec 2026 3:24 PM AEDT';
 
 const PROXIES = [
   u => `https://corsproxy.io/?${encodeURIComponent(u)}`,
@@ -2660,95 +2696,161 @@ async function saveToSupabase() {
   } catch(e) { console.warn('Supabase save failed', e); }
 }
 
-// ══ Train: full-body program ═════════════════════════
-// Day A / B / C on Mon / Wed / Fri mornings. Each session fits in 30 min:
-// a 5-min warm-up plus two supersets (~20 min). Stretching comes after and is
-// NOT part of the 30. Every lift has a gym and a bands-only version, and the
-// last weight + reps for each lift pre-fill the next time it comes round.
-// Shoulder rule: pain ≤3/10 is fine; 4 = keep it light; ≥5 = stop that lift
-// today. Pain ≥5, or a "worse" next-morning check, drops shoulder lifts back.
-const TRAIN_DAYS = { 1: 'A', 3: 'B', 5: 'C' }; // JS getDay() → session
+// ══ Train: one-year fat-loss program ═══════════════════════════════════
+// 13 blocks × 12 sessions, counted by sessions (a missed week never skips you
+// ahead; a catch-up session on a rest day gets you back on track). Starts
+// Mon 4 Jan 2027. Each session ≤30 min: a 5-min warm-up + two supersets.
+// Stretching comes after and is NOT part of the 30.
+// Full body every session, each day with its own focus; exercises change
+// every block (4 templates in rotation). Joint-friendly exercise choices
+// throughout; gated lifts wait until their area has been pain-free.
+//
+//
+// Pain rule per area: ≤3/10 fine; 4 = keep it light; ≥5 = stop that lift
+// today. Pain ≥5 or a "worse" next-morning check drops that area's lifts back.
+const TRAIN_DAYS = { 1: 'A', 3: 'B', 5: 'C' }; // planned days: Mon / Wed / Fri
+const TRAIN_PLAN_START = '2027-01-04';           // Monday, Block 1 · Session 1
+const TRAIN_BLOCK_SESSIONS = 12;                 // 4 weeks × 3
+const TRAIN_TOTAL_BLOCKS = 13;                   // 52 weeks
+const TRAIN_BF_TARGET = 10;                      // body fat % goal at 12 months
 const TRAIN_MAX_MIN = 30;     // warm-up + workout must fit in this
 const TRAIN_WORK_SEC = 45;    // average time to perform one set
 const TRAIN_SETUP_MIN = 1;    // getting a superset's stations ready
+const TRAIN_AREAS = { shoulder: 'Shoulder', back: 'Lower back', knee: 'Knee' };
+const TRAIN_FOCUS = { A: 'Squat focus', B: 'Hinge focus', C: 'Single-leg & glutes' };
 const TRAIN_WARMUP = [
-  { id: 'w-cardio', q: 'easy cardio warm up march on the spot', name: 'Easy cardio', dose: '2 min', sec: 120,
+  { id: 'w-cardio', name: 'Easy cardio', dose: '90s', sec: 90, q: 'easy cardio warm up march on the spot',
     gym: 'Bike, rower or incline walk', bands: 'March on the spot or easy jumping jacks',
     cues: ['Easy pace: you could still hold a conversation', 'Let your breathing pick up a little'] },
-  { id: 'w-er', q: 'band external rotation shoulder exercise', name: 'Band external rotation', dose: '15 each side', sec: 60,
+  { id: 'w-er', name: 'Band external rotation', dose: '12 each side', sec: 45, q: 'band external rotation shoulder exercise',
     cues: ['Band anchored at elbow height, elbow tucked at your side', 'Forearm at 90°, rotate out slowly', 'Shoulder blade stays back and down'] },
-  { id: 'w-pullapart', q: 'band pull apart exercise form', name: 'Band pull-apart', dose: '15', sec: 30,
-    cues: ['Arms straight at chest height, palms down', 'Pull the band to your chest by squeezing your shoulder blades', 'No shrugging'] },
-  { id: 'w-wallslide', q: 'wall slides shoulder exercise', name: 'Wall slide', dose: '8', sec: 45,
+  { id: 'w-wallslide', name: 'Wall slide', dose: '8', sec: 30, q: 'wall slides shoulder exercise',
     cues: ['Forearms on the wall, elbows at shoulder height', 'Slide up only as high as feels comfortable', 'Ribs down, lower back neutral'] },
-  { id: 'w-squat', q: 'bodyweight squat and hip hinge warm up', name: 'Bodyweight squat + hip hinge', dose: '8 each', sec: 45,
-    cues: ['Squat: sit down between your hips, chest tall', 'Hinge: soft knees, push hips back with a flat back'] },
+  { id: 'w-deadbug', name: 'Dead bug', dose: '6 each side', sec: 45, q: 'dead bug exercise form lower back',
+    cues: ['On your back, arms up, knees over hips', 'Press your lower back gently into the floor', 'Lower the opposite arm and leg slowly, breathe out', 'Stop before your back starts to arch'] },
+  { id: 'w-birddog', name: 'Bird dog', dose: '5 each side, 3s hold', sec: 45, q: 'bird dog exercise form',
+    cues: ['On hands and knees, back flat like a table', 'Reach the opposite arm and leg long, not high', 'Hips stay level: no twisting'] },
+  { id: 'w-boxsquat', name: 'Bodyweight box squat', dose: '8', sec: 30, q: 'bodyweight box squat form',
+    cues: ['Sit back to a bench or box, tap it, stand up', 'Knees track over your toes', 'Whole foot stays on the floor'] },
 ];
 const TRAIN_STRETCH = [
-  { id: 's-chest', q: 'doorway chest stretch', name: 'Doorway chest stretch', dose: '30s each side', sec: 60,
+  { id: 's-chest', name: 'Doorway chest stretch', dose: '30s each side', sec: 60, q: 'doorway chest stretch',
     cues: ['Forearm on the door frame with the elbow BELOW shoulder height', 'Step through gently until you feel it across the chest', 'Ease off if you feel it in the front of the shoulder'] },
-  { id: 's-neck', q: 'neck side stretch upper trapezius', name: 'Neck side stretch', dose: '30s each side', sec: 60,
+  { id: 's-neck', name: 'Neck side stretch', dose: '30s each side', sec: 60, q: 'neck side stretch upper trapezius',
     cues: ['Sit or stand tall', 'Drop one ear toward your shoulder', 'Let the other shoulder sink down, breathe slowly'] },
-  { id: 's-hipflex', q: 'kneeling hip flexor stretch', name: 'Kneeling hip-flexor stretch', dose: '30s each side', sec: 60,
+  { id: 's-hipflex', name: 'Kneeling hip-flexor stretch', dose: '30s each side', sec: 60, q: 'kneeling hip flexor stretch',
     cues: ['Half-kneel, squeeze the glute of the back leg', 'Tuck your pelvis under and shift slightly forward', 'Feel it at the front of the back hip'] },
-  { id: 's-ham', q: 'lying hamstring stretch with band', name: 'Lying hamstring stretch with band', dose: '30s each leg', sec: 60,
+  { id: 's-quad', name: 'Side-lying quad stretch', dose: '30s each side', sec: 60, q: 'side lying quad stretch',
+    cues: ['Lie on your side, hold the top ankle behind you', 'Keep the knees together and tuck your pelvis', 'Gentle pull: never into knee pain'] },
+  { id: 's-ham', name: 'Lying hamstring stretch with band', dose: '30s each leg', sec: 60, q: 'lying hamstring stretch with band',
     cues: ['Lie on your back, band around one foot', 'Raise the straight leg until you feel a stretch', 'Other leg stays flat on the floor'] },
-  { id: 's-glute', q: 'lying figure 4 glute stretch', name: 'Figure-4 glute stretch', dose: '30s each side', sec: 60,
+  { id: 's-glute', name: 'Figure-4 glute stretch', dose: '30s each side', sec: 60, q: 'lying figure 4 glute stretch',
     cues: ['Lie on your back, ankle over the opposite knee', 'Pull the bottom thigh toward your chest', 'Keep your head and shoulders relaxed on the floor'] },
-  { id: 's-openbook', q: 'open book thoracic rotation stretch', name: 'Open-book rotation', dose: '8 each side', sec: 60,
+  { id: 's-calf', name: 'Wall calf stretch', dose: '30s each side', sec: 60, q: 'wall calf stretch',
+    cues: ['Hands on the wall, one foot back', 'Back heel down, back knee straight', 'Lean in until you feel the calf'] },
+  { id: 's-openbook', name: 'Open-book rotation', dose: '8 each side', sec: 60, q: 'open book thoracic rotation stretch',
     cues: ['Lie on your side, knees bent and stacked, arms out in front', 'Open the top arm across to the other side, eyes follow the hand', 'Only go as far as the shoulder is comfortable'] },
 ];
-const TRAIN_SESSIONS = {
-  A: { name: 'Day A', blocks: [
-    { label: 'Superset 1', rounds: 3, rest: 45, exercises: ['goblet-squat', 'cs-row'] },
-    { label: 'Superset 2', rounds: 3, rest: 45, exercises: ['db-bench', 'db-rdl'] } ] },
-  B: { name: 'Day B', blocks: [
-    { label: 'Superset 1', rounds: 3, rest: 45, exercises: ['trap-dl', 'landmine-press'] },
-    { label: 'Superset 2', rounds: 3, rest: 45, exercises: ['lat-pulldown', 'walk-lunge'] } ] },
-  C: { name: 'Day C', blocks: [
-    { label: 'Superset 1', rounds: 3, rest: 45, exercises: ['leg-press', 'sa-cable-row'] },
-    { label: 'Superset 2', rounds: 3, rest: 45, exercises: ['floor-press', 'ham-curl'] } ] },
-};
+// 4 block templates in rotation: blocks 1,5,9,13 · 2,6,10 · 3,7,11 · 4,8,12.
+// Each day: superset 1 = the day's main leg lift + a pull/push, superset 2 =
+// an upper lift + a second leg/hip lift. 3 rounds, 45s rest between moves.
+const _ss = (a, b, c, d) => [
+  { label: 'Superset 1', rounds: 3, rest: 45, exercises: [a, b] },
+  { label: 'Superset 2', rounds: 3, rest: 45, exercises: [c, d] }];
+const TRAIN_TEMPLATES = [
+  { A: _ss('goblet-squat', 'cs-row', 'db-bench', 'glute-bridge'),
+    B: _ss('trap-dl', 'landmine-press', 'lat-pulldown', 'reverse-lunge'),
+    C: _ss('leg-press', 'sa-cable-row', 'floor-press', 'ham-curl') },
+  { A: _ss('split-squat', 'seated-row', 'incline-db-press', 'hip-thrust'),
+    B: _ss('db-rdl', 'cable-chest-press', 'sa-pulldown', 'step-up'),
+    C: _ss('reverse-lunge', 'inverted-row', 'push-up', 'pull-through') },
+  { A: _ss('goblet-squat', 'sa-pulldown', 'hk-db-press', 'ham-curl'),
+    B: _ss('trap-dl', 'inverted-row', 'db-bench', 'split-squat'),
+    C: _ss('step-up', 'cs-row', 'floor-press', 'hip-thrust') },
+  { A: _ss('leg-press', 'seated-row', 'landmine-press', 'pull-through'),
+    B: _ss('db-rdl', 'push-up', 'lat-pulldown', 'reverse-lunge'),
+    C: _ss('bss', 'sa-cable-row', 'incline-db-press', 'glute-bridge') },
+];
 const TRAIN_EX = {
-
-  'goblet-squat': { sets: 3, reps: [8, 12], inc: 2,
-    gym:   { name: 'Goblet squat', cues: ['Hold the dumbbell at your chest, elbows pointing down', 'Sit down between your hips', 'Knees track over your toes', 'Whole foot stays on the floor'], mistakes: ['Heels lifting', 'Knees caving inward'] },
-    bands: { name: 'Band front squat', cues: ['Stand on the band, handles at your shoulders', 'Sit down between your hips, chest tall', 'Knees track over your toes'], mistakes: ['Heels lifting', 'Knees caving inward'] } },
-  'db-bench': { sets: 3, reps: [8, 12], inc: 2, shoulder: true,
-    gym:   { name: 'Neutral-grip dumbbell bench press', cues: ['Palms facing each other', 'Elbows about 45° from your body', 'Shoulder blades pinched back and down', 'Lower to chest level, no deeper'], mistakes: ['Elbows flaring out to 90°', 'Dropping too deep at the bottom'] },
-    bands: { name: 'Band chest press', cues: ['Anchor the band behind you at chest height', 'Staggered stance, palms facing in', 'Press forward and slightly together'], mistakes: ['Elbows flaring out to 90°', 'Shoulders rolling forward at the end'] } },
-  'cs-row': { sets: 3, reps: [8, 12], inc: 2,
-    gym:   { name: 'Chest-supported dumbbell row', cues: ['Incline bench at 30–45°, chest on the pad', 'Pull elbows toward your hips', 'Squeeze the shoulder blades, pause 1 second', 'Lower slowly'], mistakes: ['Shrugging', 'Jerking the weight up'] },
-    bands: { name: 'Band seated row', cues: ['Sit with legs straight, band around your feet', 'Sit tall, pull elbows back to your ribs', 'Squeeze the shoulder blades, slow return'], mistakes: ['Rounding your back', 'Leaning back to pull'] } },
-  'db-rdl': { sets: 3, reps: [8, 12], inc: 2,
-    gym:   { name: 'Dumbbell Romanian deadlift', cues: ['Soft knees, push your hips back', 'Dumbbells stay close to your legs', 'Flat back the whole time', 'Stop at a hamstring stretch, squeeze glutes to stand'], mistakes: ['Rounding the back', 'Turning it into a squat'] },
+  // ── legs: knee-dominant ──
+  'goblet-squat': { sets: 3, reps: [8, 12], inc: 2, areas: ['knee'],
+    gym:   { name: 'Goblet squat to a box', cues: ['Hold the dumbbell at your chest, elbows pointing down', 'Sit back to a bench or box, touch lightly, stand up', 'Knees track over your 2nd–3rd toes', 'Brace your belly; chest stays tall'], mistakes: ['Knees caving inward', 'Plopping down onto the box', 'Heels lifting'] },
+    bands: { name: 'Band squat to a box', cues: ['Stand on the band, handles at your shoulders', 'Sit back to a chair or box, touch lightly, stand up', 'Knees track over your toes'], mistakes: ['Knees caving inward', 'Heels lifting'] } },
+  'leg-press': { sets: 3, reps: [8, 12], inc: 5, areas: ['knee', 'back'],
+    gym:   { name: 'Leg press (controlled depth)', cues: ['Feet shoulder-width, mid-plate', 'Lower only until just before your lower back starts to peel off the pad', 'Knees track over your toes', 'Don\u2019t lock your knees at the top'], mistakes: ['Going so deep your hips curl up (stresses the lower back)', 'Knees caving inward'] },
+    bands: { name: 'Band squat to a box', cues: ['Stand on the band, handles at your shoulders', 'Sit back to a chair or box, stand up', 'Knees track over your toes'], mistakes: ['Knees caving inward', 'Heels lifting'] } },
+  'split-squat': { sets: 3, reps: [8, 12], inc: 2, areas: ['knee'],
+    gym:   { name: 'Dumbbell split squat', cues: ['Long stance, back heel up, dumbbells at your sides', 'Drop the back knee straight down toward the floor', 'Front knee over the middle of your foot', 'Push through the whole front foot'], mistakes: ['Stance too short (knee shoots forward)', 'Front knee caving inward'] },
+    bands: { name: 'Band split squat', cues: ['Front foot on the band, handles at your shoulders', 'Drop the back knee straight down', 'Push through the front foot'], mistakes: ['Front knee caving inward', 'Leaning forward'] } },
+  'reverse-lunge': { sets: 3, reps: [8, 12], inc: 2, areas: ['knee'],
+    gym:   { name: 'Dumbbell reverse lunge', cues: ['Step BACK, not forward (easier on the knees)', 'Back knee drops toward the floor', 'Front knee stays over the middle of the foot', 'Push through the front heel to return'], mistakes: ['Front knee drifting past the toes', 'Wobbling: hold a rack with one hand if needed'] },
+    bands: { name: 'Band reverse lunge', cues: ['Front foot on the band, handles at your shoulders', 'Step back, back knee toward the floor', 'Push through the front heel'], mistakes: ['Front knee caving inward', 'Leaning forward'] } },
+  'step-up': { sets: 3, reps: [8, 12], inc: 2, areas: ['knee'],
+    gym:   { name: 'Dumbbell step-up (knee-height box or lower)', cues: ['Whole foot on the box', 'Drive through the heel of the top leg', 'Knee tracks over your toes, not inward', 'Lower slowly; don\u2019t push off the bottom foot'], mistakes: ['Box too high', 'Knee caving inward on the way up'] },
+    bands: { name: 'Step-up (stairs or a sturdy chair)', cues: ['Whole foot on the step', 'Drive through the heel', 'Lower slowly'], mistakes: ['Step too high', 'Pushing off the bottom foot'] } },
+  'bss': { sets: 3, reps: [8, 12], inc: 2, areas: ['knee'], gate: 'knee', fallback: 'split-squat',
+    gym:   { name: 'Bulgarian split squat', cues: ['Back foot laces-down on a bench', 'Hop the front foot far enough out that the shin stays fairly upright', 'Drop straight down, front knee over the middle of the foot', 'Start with bodyweight; add dumbbells when it feels easy'], mistakes: ['Front foot too close to the bench', 'Front knee caving inward'] },
+    bands: { name: 'Bulgarian split squat', cues: ['Back foot on a chair or couch', 'Drop straight down, front knee over the middle of the foot', 'Hold a band under the front foot for extra load'], mistakes: ['Front foot too close to the chair', 'Front knee caving inward'] } },
+  // ── legs: hip-dominant ──
+  'trap-dl': { sets: 3, reps: [8, 12], inc: 2.5, areas: ['back'],
+    gym:   { name: 'Trap-bar deadlift (high handles)', cues: ['Use the HIGH handles: less bending for the lower back', 'Stand in the centre, hips back, chest up', 'Brace your belly, then push the floor away', 'Stand tall, no leaning back at the top'], mistakes: ['Rounding the lower back', 'Yanking the bar off the floor'] },
+    bands: { name: 'Band deadlift', cues: ['Stand on the band, handles by your shins', 'Flat back, chest up, brace', 'Push the floor away and stand tall'], mistakes: ['Rounding the back', 'Band too slack to load you'] } },
+  'db-rdl': { sets: 3, reps: [8, 12], inc: 2, areas: ['back'],
+    gym:   { name: 'Dumbbell Romanian deadlift', cues: ['Soft knees, push your hips BACK', 'Dumbbells slide down your thighs', 'Flat back: stop when your hamstrings stretch, usually just below the knee', 'Squeeze your glutes to stand'], mistakes: ['Rounding the back to reach lower', 'Going heavy before the form is solid'] },
     bands: { name: 'Band Romanian deadlift', cues: ['Stand on the band, hands at your thighs', 'Push your hips back with a flat back', 'Squeeze glutes to stand'], mistakes: ['Rounding the back', 'Bending the knees too much'] } },
-
-  'trap-dl': { sets: 3, reps: [8, 12], inc: 2.5,
-    gym:   { name: 'Trap-bar deadlift', cues: ['Stand in the centre of the bar', 'Hips back, grip the handles, chest up', 'Push the floor away', 'Stand tall, no leaning back'], mistakes: ['Rounding the back', 'Yanking the bar off the floor'] },
-    bands: { name: 'Band deadlift', cues: ['Stand on the band, handles by your shins', 'Flat back, chest up', 'Push the floor away and stand tall'], mistakes: ['Rounding the back', 'Band too slack to load you'] } },
-  'lat-pulldown': { sets: 3, reps: [8, 12], inc: 2.5, shoulder: true,
-    gym:   { name: 'Neutral-grip lat pulldown', cues: ['V-handle or neutral bar, slight lean back', 'Pull to your upper chest', 'Elbows drive down toward your ribs', 'Control up; stop short of a full hang if the shoulder niggles'], mistakes: ['Pulling behind your neck', 'Swinging your body'] },
-    bands: { name: 'Kneeling band pulldown', cues: ['Anchor the band high, kneel facing it', 'Pull elbows down toward your ribs', 'Slow return'], mistakes: ['Shrugging at the top', 'Leaning back a lot'] } },
-  'landmine-press': { sets: 3, reps: [8, 12], inc: 2.5, shoulder: true,
-    gym:   { name: 'Half-kneeling landmine press', cues: ['Bar end at your shoulder, palm in', 'Press up and forward at an angle', 'Ribs down, glute of the down knee squeezed', 'Let the shoulder blade move with your arm'], mistakes: ['Arching the lower back', 'Shrugging toward the ear'] },
-    bands: { name: 'Half-kneeling angled band press', cues: ['Anchor the band low behind you', 'Press up and forward at about 45°', 'Ribs down'], mistakes: ['Pressing straight overhead', 'Arching the lower back'] } },
-  'walk-lunge': { sets: 3, reps: [8, 12], inc: 2,
-    gym:   { name: 'Dumbbell walking lunge', cues: ['Dumbbells at your sides', 'Long step, back knee toward the floor', 'Front knee over the middle of your foot', 'Push through the front heel'], mistakes: ['Short choppy steps', 'Front knee caving in'] },
-    bands: { name: 'Band split squat', cues: ['Front foot on the band, handles at your shoulders', 'Drop the back knee straight down', 'Push through the front heel'], mistakes: ['Front knee caving in', 'Leaning forward'] } },
-
-  'leg-press': { sets: 3, reps: [8, 12], inc: 5,
-    gym:   { name: 'Leg press', cues: ['Feet shoulder-width, mid-plate', 'Lower until knees are about 90°', 'Lower back stays on the pad', 'Don\u2019t lock your knees at the top'], mistakes: ['Lower back peeling off the pad', 'Knees caving inward'] },
-    bands: { name: 'Bulgarian split squat', cues: ['Back foot on a bench or chair', 'Drop straight down, front knee over the middle of your foot', 'Hold a band under the front foot for extra load'], mistakes: ['Front foot too close to the bench', 'Front knee caving in'] } },
-  'sa-cable-row': { sets: 3, reps: [8, 12], inc: 2.5,
-    gym:   { name: 'Single-arm cable row', cues: ['Pull your elbow toward your hip', 'Let the shoulder blade move forward at the stretch, then back', 'No twisting your torso'], mistakes: ['Twisting to cheat', 'Shrugging'] },
-    bands: { name: 'Single-arm band row', cues: ['Anchor the band at chest height', 'Pull your elbow toward your hip', 'Slow return'], mistakes: ['Twisting to cheat', 'Shrugging'] } },
-  'floor-press': { sets: 3, reps: [8, 12], inc: 2, shoulder: true,
-    gym:   { name: 'Dumbbell floor press', cues: ['Lie on the floor, palms facing each other', 'Lower until your upper arms touch the floor', 'The floor limits the depth, which is easier on the shoulder', 'Press up and slightly together'], mistakes: ['Bouncing the elbows off the floor', 'Elbows flaring out to 90°'] },
-    bands: { name: 'Push-up', cues: ['Hands under your shoulders, a little wider', 'Elbows about 45° from your body', 'Body in one straight line', 'Hands on a bench to make it easier'], mistakes: ['Hips sagging', 'Elbows flaring out to 90°'] } },
-  'ham-curl': { sets: 3, reps: [10, 15], inc: 2.5,
+  'glute-bridge': { sets: 3, reps: [10, 15], inc: 2.5, areas: [],
+    gym:   { name: 'Weighted glute bridge', cues: ['On your back, feet flat, dumbbell or plate on your hips', 'Tuck your ribs down, push through your heels', 'Squeeze the glutes at the top, pause 1 second'], mistakes: ['Arching the lower back at the top', 'Pushing through the toes'] },
+    bands: { name: 'Band glute bridge', cues: ['Band just above the knees', 'Push the knees out against the band', 'Squeeze the glutes at the top, pause 1 second'], mistakes: ['Arching the lower back at the top', 'Knees caving in'] } },
+  'hip-thrust': { sets: 3, reps: [8, 12], inc: 2.5, areas: ['back'],
+    gym:   { name: 'Hip thrust (bench)', cues: ['Upper back on a bench, pad on the bar or a dumbbell on your hips', 'Chin tucked, ribs down', 'Drive through the heels until your body is flat like a table', 'Pause and squeeze the glutes'], mistakes: ['Over-arching the lower back at the top', 'Feet too close or too far'] },
+    bands: { name: 'Band hip thrust', cues: ['Upper back on a couch or bench, band across your hips held by your hands', 'Drive through the heels to a flat table', 'Squeeze the glutes'], mistakes: ['Over-arching the lower back at the top'] } },
+  'ham-curl': { sets: 3, reps: [10, 15], inc: 2.5, areas: [],
     gym:   { name: 'Lying hamstring curl', cues: ['Knees just off the pad edge', 'Curl up, squeeze 1 second', 'Lower slowly'], mistakes: ['Hips lifting off the pad', 'Dropping the weight'] },
     bands: { name: 'Band hamstring curl', cues: ['Lie face down, band anchored low around your ankles', 'Curl your heels toward your glutes', 'Lower slowly'], mistakes: ['Hips lifting', 'Letting the band snap back'] } },
+  'pull-through': { sets: 3, reps: [10, 15], inc: 2.5, areas: ['back'],
+    gym:   { name: 'Cable pull-through', cues: ['Rope between your legs from a low cable, face away', 'Push your hips back with a flat back', 'Snap the hips forward and squeeze the glutes'], mistakes: ['Pulling with the arms', 'Rounding the back'] },
+    bands: { name: 'Band pull-through', cues: ['Band anchored low behind you, between your legs', 'Hips back with a flat back', 'Squeeze the glutes to stand'], mistakes: ['Pulling with the arms', 'Rounding the back'] } },
+  // ── upper: pulls ──
+  'cs-row': { sets: 3, reps: [8, 12], inc: 2, areas: [],
+    gym:   { name: 'Chest-supported dumbbell row', cues: ['Incline bench at 30–45°, chest on the pad (no strain on the lower back)', 'Pull elbows toward your hips', 'Squeeze the shoulder blades, pause 1 second', 'Lower slowly'], mistakes: ['Shrugging', 'Jerking the weight up'] },
+    bands: { name: 'Band seated row', cues: ['Sit tall with legs straight, band around your feet', 'Pull elbows back to your ribs', 'Squeeze the shoulder blades, slow return'], mistakes: ['Rounding your back', 'Leaning back to pull'] } },
+  'seated-row': { sets: 3, reps: [8, 12], inc: 2.5, areas: [],
+    gym:   { name: 'Seated cable row (V-handle)', cues: ['Sit tall, knees soft, chest up', 'Pull the handle to your lower ribs', 'Torso stays still: no rocking', 'Let the shoulder blades move forward at the stretch, then back'], mistakes: ['Rocking the torso back and forth', 'Rounding the lower back'] },
+    bands: { name: 'Band seated row', cues: ['Sit tall with legs straight, band around your feet', 'Pull elbows back to your ribs', 'Slow return'], mistakes: ['Rounding your back', 'Leaning back to pull'] } },
+  'sa-cable-row': { sets: 3, reps: [8, 12], inc: 2.5, areas: [],
+    gym:   { name: 'Single-arm cable row', cues: ['Pull your elbow toward your hip', 'Let the shoulder blade move forward at the stretch, then back', 'No twisting your torso'], mistakes: ['Twisting to cheat', 'Shrugging'] },
+    bands: { name: 'Single-arm band row', cues: ['Anchor the band at chest height', 'Pull your elbow toward your hip', 'Slow return'], mistakes: ['Twisting to cheat', 'Shrugging'] } },
+  'lat-pulldown': { sets: 3, reps: [8, 12], inc: 2.5, areas: ['shoulder'],
+    gym:   { name: 'Neutral-grip lat pulldown', cues: ['V-handle or neutral bar, slight lean back', 'Pull to your upper chest', 'Elbows drive down toward your ribs', 'Control up; stop short of a full hang if the shoulder niggles'], mistakes: ['Pulling behind your neck', 'Swinging your body'] },
+    bands: { name: 'Kneeling band pulldown', cues: ['Anchor the band high, kneel facing it', 'Pull elbows down toward your ribs', 'Slow return'], mistakes: ['Shrugging at the top', 'Leaning back a lot'] } },
+  'sa-pulldown': { sets: 3, reps: [10, 12], inc: 2.5, areas: ['shoulder'],
+    gym:   { name: 'Half-kneeling single-arm pulldown', cues: ['Half-kneel side-on to a high cable', 'Pull the elbow down to your side pocket', 'Ribs down, no leaning'], mistakes: ['Shrugging', 'Twisting the torso'] },
+    bands: { name: 'Half-kneeling single-arm band pulldown', cues: ['Band anchored high', 'Pull the elbow down to your side pocket', 'Slow return'], mistakes: ['Shrugging', 'Twisting the torso'] } },
+  'inverted-row': { sets: 3, reps: [6, 12], inc: 0, areas: ['shoulder'],
+    gym:   { name: 'Inverted row (Smith bar or TRX)', cues: ['Body in one straight line, heels down', 'Pull your chest to the bar', 'Higher bar = easier'], mistakes: ['Hips sagging', 'Shrugging toward the ears'] },
+    bands: { name: 'Band bent-over row (hips back, flat back)', cues: ['Stand on the band, hinge to about 45° with a flat back', 'Pull elbows to your hips', 'Keep the hinge small if your lower back complains'], mistakes: ['Rounding the back', 'Jerking the band'] } },
+  // ── upper: pushes ──
+  'db-bench': { sets: 3, reps: [8, 12], inc: 2, areas: ['shoulder'],
+    gym:   { name: 'Neutral-grip dumbbell bench press', cues: ['Palms facing each other', 'Elbows about 45° from your body', 'Shoulder blades pinched back and down', 'Lower to chest level, no deeper'], mistakes: ['Elbows flaring out to 90°', 'Dropping too deep at the bottom'] },
+    bands: { name: 'Band chest press', cues: ['Anchor the band behind you at chest height', 'Staggered stance, palms facing in', 'Press forward and slightly together'], mistakes: ['Elbows flaring out to 90°', 'Shoulders rolling forward at the end'] } },
+  'incline-db-press': { sets: 3, reps: [8, 12], inc: 2, areas: ['shoulder'],
+    gym:   { name: 'Low-incline dumbbell press (15–30°)', cues: ['Bench on a LOW incline', 'Palms facing each other, elbows about 45°', 'Lower to upper-chest level, press up and slightly together'], mistakes: ['Bench too steep (turns into a shoulder press)', 'Elbows flaring'] },
+    bands: { name: 'Band incline press', cues: ['Band anchored low behind you', 'Press up and forward at a slight angle', 'Elbows about 45°'], mistakes: ['Elbows flaring', 'Arching the lower back'] } },
+  'floor-press': { sets: 3, reps: [8, 12], inc: 2, areas: ['shoulder'],
+    gym:   { name: 'Dumbbell floor press', cues: ['Lie on the floor, palms facing each other', 'Lower until your upper arms touch the floor', 'The floor limits the depth, which is easier on the shoulder', 'Press up and slightly together'], mistakes: ['Bouncing the elbows off the floor', 'Elbows flaring out to 90°'] },
+    bands: { name: 'Band floor press', cues: ['Lie on the band, handles in hand', 'Upper arms touch the floor at the bottom', 'Press up, palms facing in'], mistakes: ['Elbows flaring', 'Letting the band snap back'] } },
+  'cable-chest-press': { sets: 3, reps: [10, 12], inc: 2.5, areas: ['shoulder'],
+    gym:   { name: 'Standing cable chest press', cues: ['Staggered stance, handles at chest height', 'Press forward and slightly together', 'Ribs down, brace'], mistakes: ['Elbows flaring', 'Arching the lower back'] },
+    bands: { name: 'Band chest press', cues: ['Anchor the band behind you at chest height', 'Staggered stance, palms facing in', 'Press forward'], mistakes: ['Elbows flaring', 'Shoulders rolling forward'] } },
+  'push-up': { sets: 3, reps: [6, 15], inc: 0, areas: ['shoulder'],
+    gym:   { name: 'Push-up (hands raised if needed)', cues: ['Hands under your shoulders, a little wider', 'Elbows about 45° from your body', 'Body in one straight line: squeeze glutes', 'Hands on a bench or bar to make it easier'], mistakes: ['Hips sagging (strains the lower back)', 'Elbows flaring out to 90°'] },
+    bands: { name: 'Push-up (hands raised if needed)', cues: ['Hands under your shoulders, a little wider', 'Elbows about 45°', 'Body in one straight line', 'Band across your back for extra load'], mistakes: ['Hips sagging', 'Elbows flaring out to 90°'] } },
+  'landmine-press': { sets: 3, reps: [8, 12], inc: 2.5, areas: ['shoulder'],
+    gym:   { name: 'Half-kneeling landmine press', cues: ['Bar end at your shoulder, palm in', 'Press up and forward at an angle', 'Ribs down, glute of the down knee squeezed', 'Let the shoulder blade move with your arm'], mistakes: ['Arching the lower back', 'Shrugging toward the ear'] },
+    bands: { name: 'Half-kneeling angled band press', cues: ['Anchor the band low behind you', 'Press up and forward at about 45°', 'Ribs down'], mistakes: ['Pressing straight overhead', 'Arching the lower back'] } },
+  'hk-db-press': { sets: 3, reps: [8, 12], inc: 1, areas: ['shoulder'], gate: 'shoulder', fallback: 'landmine-press',
+    gym:   { name: 'Half-kneeling single-arm dumbbell press', cues: ['Half-kneel, dumbbell at the shoulder, palm facing in', 'Press up and slightly forward, only as high as pain-free', 'Ribs down, squeeze the glute of the down knee', 'Start light: this is your first overhead press'], mistakes: ['Leaning back to press', 'Pushing through shoulder pain'] },
+    bands: { name: 'Half-kneeling single-arm band press', cues: ['Stand on or kneel on the band', 'Press up and slightly forward, palm facing in', 'Ribs down'], mistakes: ['Leaning back', 'Pushing through shoulder pain'] } },
 };
 
 // ── Pure helpers (unit-tested in lumio_test.js) ──
@@ -2757,15 +2859,89 @@ function addDaysDk(dk, n) {
   d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().slice(0, 10);
 }
+function dowOfDk(dk) { return new Date(dk + 'T00:00:00Z').getUTCDay(); }
 function trainSessionForDow(dow) { return TRAIN_DAYS[dow] || null; }
-function trainSessionExercises(k) { return TRAIN_SESSIONS[k].blocks.flatMap(b => b.exercises); }
-function trainEstimateMinutes(k) {
+function trainTemplate(block) { return TRAIN_TEMPLATES[((Math.max(1, block) - 1) % TRAIN_TEMPLATES.length)]; }
+function trainSessionBlocks(block, k) { return trainTemplate(block)[k]; }
+function trainSessionExercises(block, k) { return trainSessionBlocks(block, k).flatMap(b => b.exercises); }
+function trainEstimateMinutes(block, k) {
   const warm = TRAIN_WARMUP.reduce((n, w) => n + w.sec, 0) / 60;
-  const work = TRAIN_SESSIONS[k].blocks.reduce((n, b) =>
+  const work = trainSessionBlocks(block, k).reduce((n, b) =>
     n + TRAIN_SETUP_MIN + b.rounds * b.exercises.length * (TRAIN_WORK_SEC + b.rest) / 60, 0);
   const stretch = TRAIN_STRETCH.reduce((n, x) => n + x.sec, 0) / 60;
   return { warm: Math.round(warm), work: Math.round(work), total: Math.round(warm + work), stretch: Math.round(stretch) };
 }
+// Position of the nth counted session (0-based) in the year plan.
+function trainPos(idx) {
+  const block = Math.floor(idx / TRAIN_BLOCK_SESSIONS) + 1;
+  const slot = idx % TRAIN_BLOCK_SESSIONS;
+  return { idx, block, slot, week: Math.floor(slot / 3) + 1, session: 'ABC'[slot % 3] };
+}
+function trainDayCounts(day) {
+  if (!day || !day.prog) return false;
+  return !!day.done || Object.values(day.ex || {}).some(e => (e.sets || []).some(s => s && s.done));
+}
+// Counted sessions on days in [start, beforeDk).
+function trainCountDone(log, start, beforeDk) {
+  return Object.keys(log || {}).filter(dk => dk >= start && dk < beforeDk && trainDayCounts(log[dk])).length;
+}
+// Planned sessions (Mon/Wed/Fri) on days in [start, endDk].
+function trainExpected(start, endDk) {
+  if (endDk < start) return 0;
+  let n = 0;
+  for (let d = start; d <= endDk; d = addDaysDk(d, 1)) if (TRAIN_DAYS[dowOfDk(d)]) n++;
+  return n;
+}
+function trainIsMaintenanceWeek(block, slot) { return block > 1 && (block - 1) % 3 === 0 && slot < 3; }
+function trainPainOf(e, area) {
+  if (!e) return null;
+  if (e.pains && e.pains[area] != null) return Number(e.pains[area]);
+  if (area === 'shoulder' && e.pain != null) return Number(e.pain); // pre-v5.92 entries
+  return null;
+}
+function trainCheckOf(check, area) {
+  if (!check) return null;
+  if (typeof check === 'string') return area === 'shoulder' ? check : null; // pre-v5.92 checks
+  return check[area] || null;
+}
+function trainLastSessionDk(log, beforeDk) {
+  const days = Object.keys(log || {}).filter(dk => dk < beforeDk).sort().reverse();
+  return days.find(dk => {
+    const ex = (log[dk] && log[dk].ex) || {};
+    return Object.values(ex).some(e => (e.sets || []).some(s => s && s.done));
+  }) || null;
+}
+// Which areas drop back today: pain ≥5 last session, or "worse" the morning after.
+function trainAreaFlags(log, checks, dk) {
+  const flags = { shoulder: false, back: false, knee: false };
+  const last = trainLastSessionDk(log, dk);
+  if (!last) return flags;
+  const ex = (log[last] && log[last].ex) || {};
+  Object.keys(flags).forEach(a => {
+    if (Object.values(ex).some(e => trainPainOf(e, a) >= 5)) flags[a] = true;
+    if (Object.keys(checks || {}).some(c => c > last && c <= dk && trainCheckOf(checks[c], a) === 'worse')) flags[a] = true;
+  });
+  return flags;
+}
+function trainAreasLoaded(day) {
+  const set = new Set();
+  Object.keys((day && day.ex) || {}).forEach(id => {
+    const e = day.ex[id];
+    if (TRAIN_EX[id] && (e.sets || []).some(s => s && s.done)) TRAIN_EX[id].areas.forEach(a => set.add(a));
+  });
+  return Object.keys(TRAIN_AREAS).filter(a => set.has(a));
+}
+// A gated lift (e.g. overhead press) waits until its area has been quiet:
+// no pain ≥4 there in the last 12 logged sessions and no flag today.
+function trainResolveEx(exId, log, dk, flags) {
+  const ex = TRAIN_EX[exId];
+  if (!ex || !ex.gate) return exId;
+  if (flags && flags[ex.gate]) return ex.fallback;
+  const recent = Object.keys(log || {}).filter(d => d < dk).sort().reverse().slice(0, 12);
+  const sore = recent.some(d => Object.values((log[d] && log[d].ex) || {}).some(e => trainPainOf(e, ex.gate) >= 4));
+  return sore ? ex.fallback : exId;
+}
+function trainDropBack(ex, flags) { return !!(ex && flags && ex.areas.some(a => flags[a])); }
 function trainDateLabel(dk) {
   return new Date(dk + 'T00:00:00Z').toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
 }
@@ -2820,53 +2996,68 @@ function trainLastPerformance(log, exId, variant, beforeDk) {
     const e = day && day.ex && day.ex[exId];
     if (!e || !Array.isArray(e.sets)) continue;
     if ((e.variant || day.mode || 'gym') !== variant) continue;
-    if (e.sets.some(s => s && s.done)) return { dk, sets: e.sets, pain: e.pain };
+    if (e.sets.some(s => s && s.done)) return { dk, sets: e.sets };
   }
   return null;
 }
-function trainLastSessionDk(log, beforeDk) {
-  const days = Object.keys(log || {}).filter(dk => dk < beforeDk).sort().reverse();
-  return days.find(dk => {
-    const ex = (log[dk] && log[dk].ex) || {};
-    return Object.values(ex).some(e => (e.sets || []).some(s => s && s.done));
-  }) || null;
-}
-function trainShoulderFlag(log, checks, dk) {
-  const last = trainLastSessionDk(log, dk);
-  if (!last) return false;
-  const ex = (log[last] && log[last].ex) || {};
-  if (Object.values(ex).some(e => Number(e.pain) >= 5)) return true;
-  return Object.keys(checks || {}).some(c => c > last && c <= dk && checks[c] === 'worse');
-}
-function trainSuggest(ex, variant, last, dropBack) {
+function trainSuggest(ex, variant, last, dropBack, easyWeek) {
   const timed = !!ex.time;
   const hi = timed ? ex.time[1] : ex.reps[1];
   const done = last && last.sets ? last.sets.filter(s => s && s.done) : [];
   if (!done.length) {
     if (timed) return { load: null, msg: `First time: hold for ${ex.time[0]}s` };
     if (variant === 'bands') return { load: null, msg: 'First time: pick a band you could do ~2 more reps with' };
-    if (!ex.inc) return { load: null, msg: 'Bodyweight: move slowly and stay pain-free' };
+    if (!ex.inc) return { load: null, msg: 'Bodyweight: smooth reps, stop 2 short of failing' };
     return { load: null, msg: 'First time: pick a weight you could lift ~2 more reps' };
   }
   const allTop = done.length >= ex.sets && done.every(s => Number(s.r) >= hi);
-  const shoulderDrop = dropBack && ex.shoulder;
   if (timed) return { load: null, msg: allTop ? 'Today: add 10s' : `Today: aim for ${hi}s` };
-  if (variant === 'gym' && !ex.inc) return { load: null, msg: 'Today: slow and pain-free' };
+  if (variant === 'gym' && !ex.inc) {
+    if (dropBack) return { load: null, msg: 'Pain flagged: make it easier today (hands higher) and stop at 8' };
+    return { load: null, msg: allTop ? `Today: you hit ${hi} on every set, so make it harder (lower the bar or hands)` : 'Today: beat last time\u2019s reps' };
+  }
   if (variant === 'bands') {
     const band = done[0].w || '';
-    if (shoulderDrop) return { load: band || null, msg: 'Shoulder flagged: lighter band today, stop at 10 reps' };
-    return { load: band || null, msg: allTop ? `Today: you hit ${hi} on every set, so try a stronger band` : 'Today: same band, beat last time\u2019s reps' };
+    if (dropBack) return { load: band || null, msg: 'Pain flagged: lighter band today, stop at 10 reps' };
+    if (allTop && !easyWeek) return { load: band || null, msg: `Today: you hit ${hi} on every set, so try a stronger band` };
+    return { load: band || null, msg: easyWeek ? 'Easy week: same band, perfect the form' : 'Today: same band, beat last time\u2019s reps' };
   }
   const lastW = Math.max(...done.map(s => Number(s.w) || 0));
   if (!lastW) return { load: null, msg: 'Today: add your weight so progress can be tracked' };
-  if (shoulderDrop) {
+  if (dropBack) {
     const w = Math.max(ex.inc, Math.floor(lastW * 0.9 / ex.inc) * ex.inc);
-    return { load: w, msg: `Shoulder flagged: drop to ${w} kg today, stop if pain goes above 3/10` };
+    return { load: w, msg: `Pain flagged: drop to ${w} kg today, stop if pain goes above 3/10` };
   }
+  if (easyWeek) return { load: lastW, msg: `Easy week: hold ${lastW} kg and perfect the form` };
   if (allTop) return { load: lastW + ex.inc, msg: `Today: you hit ${hi} on every set, so go up to ${lastW + ex.inc} kg` };
   return { load: lastW, msg: `Today: stay at ${lastW} kg and beat last time\u2019s reps` };
 }
-
+// Target line: lean mass held, fat lost evenly to TRAIN_BF_TARGET % by month 12.
+function trainBodyTargets(base, month) {
+  const w = Number(base && base.weight), bf = Number(base && base.bf);
+  if (!w || !bf) return null;
+  const fat0 = w * bf / 100, lean = w - fat0;
+  const fatEnd = lean * TRAIN_BF_TARGET / (100 - TRAIN_BF_TARGET);
+  const f = Math.min(1, Math.max(0, month / 12));
+  const fat = fat0 - (fat0 - fatEnd) * f;
+  return { weight: Math.round((lean + fat) * 10) / 10, bf: Math.round(fat / (lean + fat) * 1000) / 10 };
+}
+function trainBests(log) {
+  const best = {};
+  Object.keys(log || {}).sort().forEach(dk => {
+    const day = log[dk];
+    Object.keys((day && day.ex) || {}).forEach(id => {
+      const e = day.ex[id];
+      if ((e.variant || day.mode || 'gym') !== 'gym' || !TRAIN_EX[id]) return;
+      (e.sets || []).filter(s => s && s.done).forEach(s => {
+        const w = Number(s.w) || 0, r = Number(s.r) || 0;
+        const b = best[id];
+        if (!b || w > b.w || (w === b.w && r > b.r)) best[id] = { w, r, dk };
+      });
+    });
+  });
+  return best;
+}
 function _txEsc(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
 
 // ── State access ──
@@ -2876,25 +3067,37 @@ function ensureTrain() {
   if (!t.log) t.log = {};
   if (!t.checks) t.checks = {};
   if (!t.videos) t.videos = {};
+  if (!Array.isArray(t.body)) t.body = [];
   return t;
 }
 function trainTodayDk() { return todayDateKey(); }
+let _trainPreSession = null;
+// Today's place in the plan: fixed once today's log exists, else the next session.
+function trainPlanFor(dk) {
+  const t = ensureTrain();
+  const day = t.log[dk];
+  if (day) return { block: day.block || 1, slot: day.slot || 0, week: Math.floor((day.slot || 0) / 3) + 1, session: day.session || 'A', prog: !!day.prog };
+  if (dk < TRAIN_PLAN_START) {
+    const s = _trainPreSession || TRAIN_DAYS[dowOfDk(dk)] || 'A';
+    return { block: 1, slot: 'ABC'.indexOf(s), week: 1, session: s, prog: false };
+  }
+  return Object.assign(trainPos(trainCountDone(t.log, TRAIN_PLAN_START, dk)), { prog: true });
+}
 function trainDay(dk, create) {
   const t = ensureTrain();
   if (!t.log[dk] && create) {
-    const s = trainSessionForDow(getTodayDow()) || trainNextSession().session;
-    t.log[dk] = { session: s, mode: 'gym', ex: {}, done: false };
+    const p = trainPlanFor(dk);
+    t.log[dk] = { session: p.session, block: p.block, slot: p.slot, prog: p.prog, mode: 'gym', ex: {}, done: false };
   }
   return t.log[dk] || null;
 }
-function trainNextSession() {
-  const dow = getTodayDow();
-  const names = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  for (let i = 1; i <= 7; i++) {
-    const d = (dow + i) % 7;
-    if (TRAIN_DAYS[d]) return { session: TRAIN_DAYS[d], dayName: i === 1 ? 'Tomorrow' : names[d] };
-  }
-  return { session: 'A', dayName: 'Mon' };
+function trainStatus(dk) {
+  const t = ensureTrain();
+  const day = t.log[dk];
+  const done = trainCountDone(t.log, TRAIN_PLAN_START, addDaysDk(dk, 1));
+  const ref = day && day.done ? dk : addDaysDk(dk, -1);
+  const expected = trainExpected(TRAIN_PLAN_START, ref);
+  return { done, expected, behind: expected - done };
 }
 function trainEntry(day, exId) {
   const ex = TRAIN_EX[exId];
@@ -2908,66 +3111,102 @@ function trainVariant(day, exId) {
   return (e && e.variant) || (day && day.mode) || 'gym';
 }
 function trainPainNote(p) {
-  if (p == null || p === '') return '';
+  if (p == null || p === '' || isNaN(p)) return '';
   if (p >= 5) return '<div class="tx-pain-note stop">Stop this one for today. It drops back a level next session.</div>';
   if (p === 4) return '<div class="tx-pain-note warn">Keep it light: no heavier than this today.</div>';
   return '<div class="tx-pain-note ok">Mild is fine, carry on.</div>';
 }
+function trainCtx() {
+  const dk = trainTodayDk();
+  const t = ensureTrain();
+  const plan = trainPlanFor(dk);
+  return { dk, plan, flags: trainAreaFlags(t.log, t.checks, dk), easyWeek: plan.prog && plan.block > 1 && plan.week === 1 };
+}
 
 // ── Train page ──
 const _trainOpen = {};
+let _trainTab = 'workout';
+function trainSetTab(tab) { _trainTab = tab; renderTrain(); window.scrollTo(0, 0); }
 function renderTrain() {
   const el = document.getElementById('train-content');
   if (!el) return;
   ensureTrain();
-  const dk = trainTodayDk();
-  const scheduled = trainSessionForDow(getTodayDow());
-  const day = trainDay(dk, false);
-  const session = day ? day.session : (scheduled || trainNextSession().session);
-  const mode = day ? day.mode : 'gym';
-  const flag = trainShoulderFlag(state.train.log, state.train.checks, dk);
-  const est = trainEstimateMinutes(session);
+  const tabs = `<div class="food-tabs"><button class="food-tab-btn ${_trainTab === 'workout' ? 'active' : ''}" onclick="trainSetTab('workout')">Workout</button><button class="food-tab-btn ${_trainTab === 'progress' ? 'active' : ''}" onclick="trainSetTab('progress')">Progress</button></div>`;
+  el.innerHTML = tabs + (_trainTab === 'progress' ? trainProgressHTML() : trainWorkoutHTML());
+  trainEnsureTicker();
+}
 
-  let intro = '';
-  if (!scheduled && !day) {
-    const nx = trainNextSession();
-    intro = `<div class="tx-rest">Rest day. Next up: <b>${nx.dayName}, ${TRAIN_SESSIONS[nx.session].name}</b>. You can still train today below, or try a bands-only session.</div>`;
+function trainPlanHeadHTML(c, st) {
+  const p = c.plan;
+  const pre = c.dk < TRAIN_PLAN_START;
+  if (pre) {
+    const pills = 'ABC'.split('').map(k => `<button class="food-tab-btn ${k === p.session ? 'active' : ''}" onclick="trainPickSession('${k}')">Day ${k}</button>`).join('');
+    return `<div class="tx-plan"><div class="tx-plan-top">Practice session</div>
+      <div class="tx-plan-sub">Your year plan starts <b>Mon 4 Jan</b>. Sessions before then don\u2019t count toward it.</div></div>
+      <div class="food-tabs">${pills}</div>`;
   }
-  const pills = Object.keys(TRAIN_SESSIONS).map(k =>
-    `<button class="food-tab-btn ${k === session ? 'active' : ''}" onclick="trainPickSession('${k}')">${TRAIN_SESSIONS[k].name}${scheduled === k ? ' · today' : ''}</button>`).join('');
+  const t = ensureTrain();
+  const doneInBlock = trainCountDone(t.log, TRAIN_PLAN_START, addDaysDk(c.dk, 1)) - (p.block - 1) * TRAIN_BLOCK_SESSIONS;
+  const dots = Array.from({ length: TRAIN_BLOCK_SESSIONS }, (_, i) =>
+    `<span class="tx-dot ${i < doneInBlock ? 'on' : ''} ${i === p.slot ? 'now' : ''} ${i % 3 === 2 ? 'gap' : ''}"></span>`).join('');
+  const status = st.behind > 0 ? `<span class="tx-st behind">${st.behind} session${st.behind > 1 ? 's' : ''} behind: add a catch-up on a rest day</span>`
+    : st.behind < 0 ? `<span class="tx-st ahead">${-st.behind} ahead of plan</span>` : `<span class="tx-st ok">On track</span>`;
+  return `<div class="tx-plan">
+    <div class="tx-plan-top">Block ${p.block} of ${TRAIN_TOTAL_BLOCKS} · Week ${p.week}</div>
+    <div class="tx-plan-sub">Session ${p.slot + 1} of ${TRAIN_BLOCK_SESSIONS} · <b>Day ${p.session}</b> · ${TRAIN_FOCUS[p.session]}</div>
+    <div class="tx-dots">${dots}</div>
+    ${status}
+  </div>`;
+}
+
+function trainWorkoutHTML() {
+  const t = ensureTrain();
+  const c = trainCtx();
+  const { dk, plan } = c;
+  const day = trainDay(dk, false);
+  const mode = day ? day.mode : 'gym';
+  const st = trainStatus(dk);
+  const est = trainEstimateMinutes(plan.block, plan.session);
+  const notes = [];
+  if (dk >= TRAIN_PLAN_START && !day && !TRAIN_DAYS[dowOfDk(dk)]) {
+    notes.push(st.behind > 0
+      ? `<div class="tx-rest"><b>Catch-up day.</b> Do your next session today to get back on track.</div>`
+      : `<div class="tx-rest">Rest day. Training today still counts: it puts you one session ahead.</div>`);
+  }
+  if (plan.prog && trainIsMaintenanceWeek(plan.block, plan.slot)) {
+    notes.push(`<div class="tx-rest">🍽️ <b>Maintenance week.</b> Eat around ${getNutritionTargets().calories + 350} kcal a day this week, then back to your usual target.</div>`);
+  }
+  if (c.easyWeek) notes.push(`<div class="tx-rest">New block: this week is lighter. Hold your weights and learn the new moves.</div>`);
+  const flagged = Object.keys(c.flags).filter(a => c.flags[a]);
+  if (flagged.length) notes.push(`<div class="tx-flag">⚠️ ${flagged.map(a => TRAIN_AREAS[a]).join(' and ')} flagged after your last session, so ${flagged.length > 1 ? 'those' : 'its'} exercises drop back a level today. If pain keeps coming back, get it checked by a physio.</div>`);
+
   const modes = `<div class="tx-mode">
       <button class="${mode === 'gym' ? 'active' : ''}" onclick="trainSetMode('gym')">🏋️ Gym</button>
       <button class="${mode === 'bands' ? 'active' : ''}" onclick="trainSetMode('bands')">🟢 Bands only</button>
     </div>`;
   const summary = `<div class="tx-summary"><b>${est.total} min</b> (${est.warm} warm-up + ${est.work} workout), then ${est.stretch} min stretching</div>`;
-  const banner = flag ? `<div class="tx-flag">⚠️ Your shoulder was flagged after your last session, so the shoulder lifts are dropped back a level today. If pain is still there after a couple of weeks, get it checked by a physio.</div>` : '';
+  const running = day && day.startedAt && !day.finishedAt;
+  const timer = running
+    ? `<div class="tx-timerbar"><div><div class="tx-timer-lbl">Workout time</div>${trainClockHTML(day)}</div><button class="btn btn-accent" onclick="trainFinish()">Finish workout</button></div>`
+    : (day && day.done ? '' : `<button class="tx-start" onclick="trainStart()">▶ Start workout</button>`);
 
   const warm = trainSectionHead('warm', '1', 'Warm-up', `${est.warm} min`, 'Part of your 30 minutes') +
     TRAIN_WARMUP.map(w => trainCheckRowHTML('warm', w, day, mode)).join('') +
     `<div class="tx-note">Then do one light set of your first exercise before the working sets.</div>`;
-
   const work = trainSectionHead('work', '2', 'Workout', `${est.work} min`, 'Two supersets') +
-    TRAIN_SESSIONS[session].blocks.map((b, bi) =>
+    trainSessionBlocks(plan.block, plan.session).map((b, bi) =>
       `<div class="tx-block-h"><b>${b.label}</b> · ${b.rounds} rounds</div>
        <div class="tx-block-sub">Alternate the two exercises below. Rest ${b.rest}s after each one, then repeat.</div>` +
-      b.exercises.map((id, i) => trainExerciseHTML(id, dk, flag, String.fromCharCode(65 + bi) + (i + 1))).join('')
+      b.exercises.map((id, i) => trainExerciseHTML(id, String.fromCharCode(65 + bi) + (i + 1), c)).join('')
     ).join('') +
     `<div class="tx-rule">Pain rule: up to 3/10 during an exercise is fine if it settles by the next morning. A score of 4 means keep it light; 5 or more means stop that exercise for the day.</div>` +
     (day && day.done
       ? `<div class="tx-done-banner">✓ Workout done${day.durationSec ? ' in ' + trainFormatDuration(day.durationSec) : ''}. Nice work 💪🏻
            ${day.startedAt ? `<button class="tx-resume" onclick="trainResume()">Pressed it by mistake? Resume the timer</button>` : ''}</div>`
       : `<button class="btn btn-accent" style="width:100%;justify-content:center;margin-top:10px" onclick="trainFinish()">Finish workout</button>`);
-
   const stretch = trainSectionHead('stretch', '3', 'Stretch', `${est.stretch} min`, 'After the workout, not part of the 30') +
     TRAIN_STRETCH.map(x => trainCheckRowHTML('stretch', x, day, mode)).join('');
-
-  const running = day && day.startedAt && !day.finishedAt;
-  const timer = running
-    ? `<div class="tx-timerbar"><div><div class="tx-timer-lbl">Workout time</div>${trainClockHTML(day)}</div><button class="btn btn-accent" onclick="trainFinish()">Finish workout</button></div>`
-    : (day && day.done ? '' : `<button class="tx-start" onclick="trainStart()">▶ Start workout</button>`);
-  el.innerHTML = intro + `<div class="food-tabs">${pills}</div>` + modes + summary + banner + timer +
-    warm + work + stretch + trainHistoryHTML(dk);
-  trainEnsureTicker();
+  return trainPlanHeadHTML(c, st) + notes.join('') + modes + summary + timer + warm + work + stretch + trainHistoryHTML(dk);
 }
 
 function trainVideoHTML(key, title, query, inputId, pinCall) {
@@ -2978,7 +3217,6 @@ function trainVideoHTML(key, title, query, inputId, pinCall) {
   return `<a class="btn btn-sm" href="${search}" target="_blank" rel="noopener" style="text-decoration:none">▶ Watch how on YouTube</a>
        <div class="tx-pin"><input type="text" id="${inputId}" placeholder="Paste a YouTube link to pin it here"><button class="btn btn-sm" onclick="${pinCall}">Pin</button></div>`;
 }
-
 function trainSectionHead(kind, num, title, time, sub) {
   return `<div class="tx-sec ${kind}">
     <div class="tx-sec-num">${num}</div>
@@ -2986,7 +3224,6 @@ function trainSectionHead(kind, num, title, time, sub) {
     <div class="tx-sec-time">${time}</div>
   </div>`;
 }
-
 function trainCheckRowHTML(kind, item, day, mode) {
   const done = !!(day && day[kind] && day[kind][item.id]);
   const open = !!_trainOpen[item.id];
@@ -2996,27 +3233,30 @@ function trainCheckRowHTML(kind, item, day, mode) {
     <button class="tx-tick ${done ? 'on' : ''}" onclick="trainToggleCheck('${kind}','${item.id}')" title="Done">✓</button>
     <div style="flex:1;min-width:0">
       <div class="tx-name" style="cursor:pointer" onclick="trainToggleHow('${item.id}')">${item.name} <span class="tx-dose">${item.dose}</span></div>
-      <div class="tx-how" style="display:${open ? 'block' : 'none'};margin:8px 0 0">${how}<ul>${item.cues.map(c => `<li>${c}</li>`).join('')}</ul>${video}</div>
+      <div class="tx-how" style="display:${open ? 'block' : 'none'};margin:8px 0 0">${how}<ul>${item.cues.map(x => `<li>${x}</li>`).join('')}</ul>${video}</div>
     </div>
     <div class="tx-chev ${open ? 'open' : ''}" onclick="trainToggleHow('${item.id}')">▾</div>
   </div>`;
 }
 
-function trainExerciseHTML(exId, dk, flag, tag) {
+function trainExerciseHTML(planId, tag, c) {
+  c = c || trainCtx();
+  const dk = c.dk;
+  const t = ensureTrain();
+  const exId = trainResolveEx(planId, t.log, dk, c.flags);
   const ex = TRAIN_EX[exId];
   const day = trainDay(dk, false);
   const variant = trainVariant(day, exId);
   const v = ex[variant];
   const e = day && day.ex[exId] ? day.ex[exId] : { sets: [] };
-  const last = trainLastPerformance(state.train.log, exId, variant, dk);
-  const sug = trainSuggest(ex, variant, last, flag);
+  const last = trainLastPerformance(t.log, exId, variant, dk);
+  const sug = trainSuggest(ex, variant, last, trainDropBack(ex, c.flags), c.easyWeek);
   const timed = !!ex.time;
   const target = timed ? `${ex.sets} × ${ex.time[0]}–${ex.time[1]}s` : `${ex.sets} × ${ex.reps[0]}–${ex.reps[1]} reps`;
   const loadLbl = variant === 'bands' || !ex.inc ? 'band' : 'kg';
   const usesLoad = !timed && !(variant === 'gym' && !ex.inc);
-  const lastLine = last
-    ? `<div class="tx-last">Last time (${trainDateLabel(last.dk)}): <b>${trainFormatSets(last.sets, loadLbl, timed)}</b></div>`
-    : '';
+  const lastLine = last ? `<div class="tx-last">Last time (${trainDateLabel(last.dk)}): <b>${trainFormatSets(last.sets, loadLbl, timed)}</b></div>` : '';
+  const swappedNote = exId !== planId ? `<div class="tx-rest" style="margin-bottom:8px">Swapped in for ${TRAIN_EX[planId].gym.name.toLowerCase()} until your ${TRAIN_AREAS[TRAIN_EX[planId].gate].toLowerCase()} has been quiet for a while.</div>` : '';
   const rows = [];
   for (let i = 0; i < ex.sets; i++) {
     const s = e.sets[i] || { w: '', r: '', done: false };
@@ -3030,28 +3270,33 @@ function trainExerciseHTML(exId, dk, flag, tag) {
       <button class="tx-tick ${s.done ? 'on' : ''}" onclick="trainToggleSet('${exId}',${i})" title="Set done">✓</button>
     </div>`);
   }
-  const pain = ex.shoulder ? `<div class="tx-pain"><span>Shoulder pain</span>${[0,1,2,3,4,5,6,7,8,9,10].map(n =>
-      `<button class="${e.pain === n ? 'on' : ''} ${n >= 5 ? 'hi' : n === 4 ? 'mid' : ''}" onclick="trainSetPain('${exId}',${n})">${n}</button>`).join('')}</div>${trainPainNote(e.pain)}` : '';
+  const pain = ex.areas.map(a => {
+    const p = trainPainOf(e, a);
+    return `<div class="tx-pain"><span>${TRAIN_AREAS[a]} pain</span>${[0,1,2,3,4,5,6,7,8,9,10].map(n =>
+      `<button class="${p === n ? 'on' : ''} ${n >= 5 ? 'hi' : n === 4 ? 'mid' : ''}" onclick="trainSetPain('${exId}','${a}',${n})">${n}</button>`).join('')}</div>${trainPainNote(p)}`;
+  }).join('');
   const open = !!_trainOpen[exId];
   const video = trainVideoHTML(exId + ':' + variant, v.name, v.name + ' exercise proper form', 'tx-vid-' + exId, `trainPinVideo('${exId}','${variant}')`);
   const how = `<div class="tx-how" style="display:${open ? 'block' : 'none'}">
-      <div class="tx-how-h">Form cues</div><ul>${v.cues.map(c => `<li>${c}</li>`).join('')}</ul>
-      <div class="tx-how-h">Common mistakes</div><ul class="bad">${v.mistakes.map(c => `<li>${c}</li>`).join('')}</ul>
+      <div class="tx-how-h">Form cues</div><ul>${v.cues.map(x => `<li>${x}</li>`).join('')}</ul>
+      <div class="tx-how-h">Common mistakes</div><ul class="bad">${v.mistakes.map(x => `<li>${x}</li>`).join('')}</ul>
       ${video}
     </div>`;
   const swap = ex.gym.name !== ex.bands.name
     ? `<button class="tx-swap" onclick="trainSwap('${exId}')">${variant === 'gym' ? 'Machine busy? Use bands' : 'Use the gym version'}</button>` : '';
-  return `<div class="tx-card" id="tx-${exId}" data-tag="${tag || ''}">
+  const areaTags = ex.areas.map(a => ` <span class="tx-tag">${a}</span>`).join('');
+  return `<div class="tx-card" id="tx-${exId}" data-tag="${tag || ''}" data-plan="${planId}">
     <div class="tx-head" onclick="trainToggleHow('${exId}')">
       <div style="min-width:0;display:flex;gap:10px;align-items:flex-start">
         ${tag ? `<div class="tx-tagpill">${tag}</div>` : ''}
         <div style="min-width:0">
-          <div class="tx-name">${v.name}${ex.shoulder ? ' <span class="tx-tag">shoulder</span>' : ''}</div>
+          <div class="tx-name">${v.name}${areaTags}</div>
           <div class="tx-meta">${target}</div>
         </div>
       </div>
       <div class="tx-chev ${open ? 'open' : ''}">▾</div>
     </div>
+    ${swappedNote}
     ${lastLine}
     <div class="tx-sug">${sug.msg}</div>
     ${how}
@@ -3062,33 +3307,130 @@ function trainExerciseHTML(exId, dk, flag, tag) {
 }
 
 function trainHistoryHTML(today) {
-  const log = state.train.log;
+  const log = ensureTrain().log;
   const days = Object.keys(log).filter(dk => dk !== today && log[dk] && Object.values(log[dk].ex || {}).some(e => (e.sets || []).some(s => s && s.done))).sort().reverse().slice(0, 6);
   if (!days.length) return '';
   return `<div class="card-label" style="margin-top:18px">Recent sessions</div>` + days.map(dk => {
     const d = log[dk];
     const sets = Object.values(d.ex || {}).reduce((n, e) => n + (e.sets || []).filter(s => s && s.done).length, 0);
-    const pains = Object.values(d.ex || {}).map(e => e.pain).filter(p => p != null);
-    const maxPain = pains.length ? Math.max(...pains) : null;
-    const label = new Date(dk + 'T00:00:00Z').toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
-    const check = state.train.checks[addDaysDk(dk, 1)];
-    return `<div class="tx-hist"><b>${label}</b> · ${TRAIN_SESSIONS[d.session] ? TRAIN_SESSIONS[d.session].name : d.session} · ${d.mode === 'bands' ? 'bands' : 'gym'} · ${sets} sets${d.durationSec ? ` · ${trainFormatDuration(d.durationSec)}` : ''}${maxPain != null ? ` · shoulder ${maxPain}/10` : ''}${check ? ` · next day ${check}` : ''}</div>`;
+    const where = d.prog ? `Block ${d.block} · S${(d.slot || 0) + 1}` : 'Practice';
+    return `<div class="tx-hist"><b>${trainDateLabel(dk)}</b> · ${where} · Day ${d.session} · ${d.mode === 'bands' ? 'bands' : 'gym'} · ${sets} sets${d.durationSec ? ` · ${trainFormatDuration(d.durationSec)}` : ''}</div>`;
   }).join('');
+}
+
+// ── Progress tab ──
+function trainLineChartSVG(points, target, unit) {
+  const W = 320, H = 130, L = 34, R = 10, T = 10, B = 22;
+  const ys = points.map(p => p.y).concat(target ? [target.y0, target.y1] : []);
+  let lo = Math.min(...ys), hi = Math.max(...ys);
+  const pad = Math.max(0.5, (hi - lo) * 0.12); lo -= pad; hi += pad;
+  const x = d => L + (W - L - R) * Math.min(1, Math.max(0, d / 365));
+  const y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
+  const grid = [lo + pad, (lo + hi) / 2, hi - pad].map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--border)" stroke-width="0.5"/><text x="${L - 4}" y="${y(v) + 3}" text-anchor="end" font-size="9" fill="var(--text3)">${Math.round(v * 10) / 10}</text>`).join('');
+  const tgt = target ? `<line x1="${x(0)}" y1="${y(target.y0)}" x2="${x(365)}" y2="${y(target.y1)}" stroke="var(--text3)" stroke-dasharray="4 4" stroke-width="1.2"/>` : '';
+  const line = points.length > 1 ? `<polyline fill="none" stroke="var(--accent2)" stroke-width="2.2" stroke-linejoin="round" points="${points.map(p => x(p.d) + ',' + y(p.y)).join(' ')}"/>` : '';
+  const dots = points.map((p, i) => `<circle cx="${x(p.d)}" cy="${y(p.y)}" r="${i === points.length - 1 ? 3.5 : 2.2}" fill="var(--accent2)"/>`).join('');
+  const months = [0, 3, 6, 9, 12].map(m => `<text x="${x(m * 365 / 12)}" y="${H - 6}" text-anchor="middle" font-size="9" fill="var(--text3)">${m ? 'M' + m : 'Start'}</text>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${unit} chart">${grid}${tgt}${line}${dots}${months}</svg>`;
+}
+function trainProgressHTML() {
+  const t = ensureTrain();
+  const dk = trainTodayDk();
+  const total = TRAIN_TOTAL_BLOCKS * TRAIN_BLOCK_SESSIONS;
+  const st = trainStatus(dk);
+  const pct = Math.min(100, Math.round(st.done / total * 100));
+  const curBlock = Math.min(TRAIN_TOTAL_BLOCKS, Math.floor(st.done / TRAIN_BLOCK_SESSIONS) + 1);
+  const blocks = Array.from({ length: TRAIN_TOTAL_BLOCKS }, (_, i) => {
+    const fill = Math.max(0, Math.min(1, (st.done - i * TRAIN_BLOCK_SESSIONS) / TRAIN_BLOCK_SESSIONS));
+    return `<div class="tx-blk"><div style="height:${Math.round(fill * 100)}%"></div></div>`;
+  }).join('');
+  const remaining = total - st.done;
+  const startRef = dk < TRAIN_PLAN_START ? TRAIN_PLAN_START : dk;
+  const finish = addDaysDk(startRef, Math.ceil(remaining / 3) * 7);
+  const finishLbl = new Date(finish + 'T00:00:00Z').toLocaleDateString('en-AU', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+  const status = dk < TRAIN_PLAN_START ? 'Starts Mon 4 Jan'
+    : st.behind > 0 ? `${st.behind} behind plan` : st.behind < 0 ? `${-st.behind} ahead of plan` : 'On track';
+  const hero = `<div class="tx-plan">
+    <div class="tx-big">${st.done}<span> of ${total} sessions</span></div>
+    <div class="tx-bar"><div style="width:${pct}%"></div></div>
+    <div class="tx-blocks">${blocks}</div>
+    <div class="tx-plan-sub" style="margin-top:8px">Block ${curBlock} of ${TRAIN_TOTAL_BLOCKS} · ${status} · finishing about ${finishLbl}</div>
+  </div>`;
+
+  const body = [...t.body].sort((a, b) => a.dk < b.dk ? -1 : 1);
+  const base = body[0];
+  const latest = body[body.length - 1];
+  let bodyHtml = '';
+  if (base) {
+    const dayOf = e => Math.round((Date.parse(e.dk) - Date.parse(base.dk)) / 86400000);
+    const delta = (k, unit, dec) => {
+      if (latest[k] == null || base[k] == null || latest === base) return '';
+      const d = Math.round((latest[k] - base[k]) * (dec ? 10 : 1)) / (dec ? 10 : 1);
+      return `<span class="tx-delta">${d > 0 ? '+' : ''}${d}${unit}</span>`;
+    };
+    const stat = (lbl, k, unit, dec) => latest[k] != null ? `<div class="tx-stat"><div class="tx-stat-v">${latest[k]}${unit}</div><div class="tx-stat-l">${lbl} ${delta(k, unit, dec)}</div></div>` : '';
+    const end = trainBodyTargets(base, 12);
+    const bfPts = body.filter(e => e.bf != null).map(e => ({ d: dayOf(e), y: Number(e.bf) }));
+    const wPts = body.filter(e => e.weight != null).map(e => ({ d: dayOf(e), y: Number(e.weight) }));
+    const miles = [3, 6, 9, 12].map(m => { const g = trainBodyTargets(base, m); return g ? `<div class="tx-mile"><b>Month ${m}</b><span>${g.weight} kg · ${g.bf}%</span></div>` : ''; }).join('');
+    const waistDue = !body.some(e => e.waist != null && e.dk > addDaysDk(dk, -14));
+    bodyHtml = `<div class="card-label" style="margin-top:18px">Body · latest ${trainDateLabel(latest.dk)}</div>
+      <div class="tx-stats">${stat('Weight', 'weight', ' kg', true)}${stat('Body fat', 'bf', '%', true)}${stat('Muscle', 'muscle', ' kg', true)}${stat('Visceral', 'visceral', '', false)}${stat('Waist', 'waist', ' cm', true)}</div>
+      ${bfPts.length ? `<div class="tx-chart"><div class="tx-chart-h">Body fat % <span>dashed line = path to ${TRAIN_BF_TARGET}%</span></div>${trainLineChartSVG(bfPts, end ? { y0: Number(base.bf), y1: end.bf } : null, '%')}</div>` : ''}
+      ${wPts.length ? `<div class="tx-chart"><div class="tx-chart-h">Weight (kg) <span>dashed line = target ${end ? end.weight : ''} kg</span></div>${trainLineChartSVG(wPts, end ? { y0: Number(base.weight), y1: end.weight } : null, 'kg')}</div>` : ''}
+      ${end ? `<div class="card-label" style="margin-top:14px">Milestones</div><div class="tx-miles">${miles}</div>` : ''}
+      ${waistDue ? '<div class="tx-note">Waist measurement due (every 2 weeks).</div>' : ''}`;
+  }
+  const form = `<div class="card-label" style="margin-top:18px">Weekly weigh-in</div>
+    <div class="tx-form">
+      <div class="tx-form-row"><label>Date<input type="date" id="tb-dk" value="${dk}"></label><label>Weight (kg)<input type="number" inputmode="decimal" step="0.1" id="tb-weight"></label></div>
+      <div class="tx-form-row"><label>Body fat %<input type="number" inputmode="decimal" step="0.1" id="tb-bf"></label><label>Muscle mass (kg)<input type="number" inputmode="decimal" step="0.1" id="tb-muscle"></label></div>
+      <div class="tx-form-row"><label>Visceral fat<input type="number" inputmode="numeric" id="tb-visceral"></label><label>Waist (cm)<input type="number" inputmode="decimal" step="0.5" id="tb-waist" placeholder="every 2 weeks"></label></div>
+      <button class="btn btn-accent" style="width:100%;justify-content:center" onclick="trainSaveWeighIn()">Save weigh-in</button>
+      <div class="tx-note">Same conditions each week: morning, after the toilet, before eating or drinking. Follow the trend, not single readings.</div>
+    </div>
+    ${body.length ? body.slice().reverse().slice(0, 8).map(e => `<div class="tx-hist" style="display:flex;justify-content:space-between;align-items:center"><span><b>${trainDateLabel(e.dk)}</b> · ${[e.weight != null ? e.weight + ' kg' : '', e.bf != null ? e.bf + '%' : '', e.waist != null ? 'waist ' + e.waist + ' cm' : ''].filter(Boolean).join(' · ')}</span><button onclick="trainDeleteWeighIn('${e.dk}')" style="border:none;background:none;color:var(--text3);cursor:pointer;font-size:15px" title="Delete">✕</button></div>`).join('') : ''}`;
+
+  const bests = trainBests(t.log);
+  const bestRows = Object.keys(bests).map(id => ({ id, ...bests[id] })).sort((a, b) => a.dk < b.dk ? 1 : -1).slice(0, 10)
+    .map(b => `<div class="tx-hist"><b>${TRAIN_EX[b.id].gym.name}</b> · ${b.w ? b.w + ' kg × ' : ''}${b.r} reps <span style="color:var(--text3)">(${trainDateLabel(b.dk)})</span></div>`).join('');
+  return hero + bodyHtml + form + (bestRows ? `<div class="card-label" style="margin-top:18px">Best lifts</div>${bestRows}` : '');
+}
+function trainSaveWeighIn() {
+  const t = ensureTrain();
+  const num = id => { const v = document.getElementById(id).value; return v === '' ? null : Number(v); };
+  const dk = document.getElementById('tb-dk').value || trainTodayDk();
+  const entry = { dk, weight: num('tb-weight'), bf: num('tb-bf'), muscle: num('tb-muscle'), visceral: num('tb-visceral'), waist: num('tb-waist') };
+  if (['weight', 'bf', 'muscle', 'visceral', 'waist'].every(k => entry[k] == null)) { alert('Enter at least one measurement.'); return; }
+  const i = t.body.findIndex(e => e.dk === dk);
+  if (i >= 0) Object.keys(entry).forEach(k => { if (entry[k] != null) t.body[i][k] = entry[k]; });
+  else t.body.push(entry);
+  saveToSupabase();
+  renderTrain();
+  renderTodayTrainCard();
+}
+function trainDeleteWeighIn(dk) {
+  const t = ensureTrain();
+  if (!confirm('Delete the weigh-in from ' + trainDateLabel(dk) + '?')) return;
+  t.body = t.body.filter(e => e.dk !== dk);
+  saveToSupabase();
+  renderTrain();
 }
 
 // ── Train actions (every mutation saves) ──
 function trainRerenderCard(exId) {
   const el = document.getElementById('tx-' + exId);
   if (!el) { renderTrain(); return; }
-  const flag = trainShoulderFlag(state.train.log, state.train.checks, trainTodayDk());
-  el.outerHTML = trainExerciseHTML(exId, trainTodayDk(), flag, el.dataset.tag || '');
+  el.outerHTML = trainExerciseHTML(el.dataset.plan || exId, el.dataset.tag || '', trainCtx());
 }
 function trainPickSession(k) {
-  const day = trainDay(trainTodayDk(), true);
-  const anyDone = Object.values(day.ex).some(e => (e.sets || []).some(s => s && s.done));
-  if (day.session !== k && anyDone && !confirm('Switch session? Sets you ticked stay saved in your log.')) return;
-  day.session = k;
-  saveToSupabase();
+  const dk = trainTodayDk();
+  if (dk >= TRAIN_PLAN_START) return; // in the plan, the session order is fixed
+  const day = trainDay(dk, false);
+  const anyDone = day && Object.values(day.ex).some(e => (e.sets || []).some(s => s && s.done));
+  if (day && day.session !== k && anyDone && !confirm('Switch session? Sets you ticked stay saved in your log.')) return;
+  _trainPreSession = k;
+  if (day) { day.session = k; day.slot = 'ABC'.indexOf(k); saveToSupabase(); }
   renderTrain();
 }
 function trainSetMode(m) {
@@ -3118,10 +3460,10 @@ function trainToggleSet(exId, i) {
   const e = trainEntry(day, exId);
   const s = e.sets[i];
   if (!s.done) {
+    const c = trainCtx();
     const variant = trainVariant(day, exId);
-    const flag = trainShoulderFlag(state.train.log, state.train.checks, trainTodayDk());
-    const last = trainLastPerformance(state.train.log, exId, variant, trainTodayDk());
-    const d = trainSetDefaults(last, trainSuggest(TRAIN_EX[exId], variant, last, flag), i);
+    const last = trainLastPerformance(state.train.log, exId, variant, c.dk);
+    const d = trainSetDefaults(last, trainSuggest(TRAIN_EX[exId], variant, last, trainDropBack(TRAIN_EX[exId], c.flags), c.easyWeek), i);
     const rIn = document.getElementById(`tx-r-${exId}-${i}`);
     if (!s.r && rIn && rIn.value) s.r = rIn.value;
     if (!s.r && d.r) s.r = d.r;
@@ -3133,7 +3475,6 @@ function trainToggleSet(exId, i) {
   trainRerenderCard(exId);
   renderTodayTrainCard();
 }
-
 function trainToggleCheck(kind, id) {
   const day = trainDay(trainTodayDk(), true);
   if (!day[kind]) day[kind] = {};
@@ -3145,21 +3486,24 @@ function trainToggleCheck(kind, id) {
   if (item && el) el.outerHTML = trainCheckRowHTML(kind, item, day, day.mode);
   else renderTrain();
 }
-function trainSetPain(exId, n) {
+function trainSetPain(exId, area, n) {
   const day = trainDay(trainTodayDk(), true);
   const e = trainEntry(day, exId);
-  e.pain = e.pain === n ? null : n;
+  if (!e.pains) e.pains = {};
+  if (area === 'shoulder' && e.pain != null && e.pains.shoulder == null) e.pains.shoulder = e.pain;
+  delete e.pain;
+  e.pains[area] = e.pains[area] === n ? null : n;
   saveToSupabase();
   trainRerenderCard(exId);
 }
-function trainToggleHow(exId) {
-  _trainOpen[exId] = !_trainOpen[exId];
-  const card = document.getElementById('tx-' + exId);
+function trainToggleHow(id) {
+  _trainOpen[id] = !_trainOpen[id];
+  const card = document.getElementById('tx-' + id);
   if (!card) return;
   const how = card.querySelector('.tx-how');
   const chev = card.querySelector('.tx-chev');
-  if (how) how.style.display = _trainOpen[exId] ? 'block' : 'none';
-  if (chev) chev.classList.toggle('open', !!_trainOpen[exId]);
+  if (how) how.style.display = _trainOpen[id] ? 'block' : 'none';
+  if (chev) chev.classList.toggle('open', !!_trainOpen[id]);
 }
 function trainPinVideo(exId, variant) {
   const input = document.getElementById('tx-vid-' + exId);
@@ -3234,13 +3578,17 @@ function trainClockHTML(day) {
   if (day.finishedAt) return `<span class="tx-clock">${trainFormatDuration(trainElapsedSec(day, Date.now()))}</span>`;
   return `<span class="tx-clock" data-start="${Date.parse(day.startedAt)}">${trainFormatDuration(trainElapsedSec(day, Date.now()))}</span>`;
 }
-function trainShoulderCheck(answer) {
-  ensureTrain().checks[trainTodayDk()] = answer;
+function trainAreaCheck(area, answer) {
+  const t = ensureTrain();
+  const dk = trainTodayDk();
+  let c = t.checks[dk];
+  if (typeof c === 'string') c = { shoulder: c };
+  t.checks[dk] = Object.assign({}, c || {}, { [area]: answer });
   saveToSupabase();
   renderTodayTrainCard();
 }
 
-// ── Today card: workout on Mon/Wed/Fri, shoulder check the morning after ──
+// ── Today card: next session, catch-ups, next-morning checks, weigh-ins ──
 function renderTodayTrainCard() {
   const el = document.getElementById('today-train-card');
   if (!el) return;
@@ -3248,31 +3596,39 @@ function renderTodayTrainCard() {
   const dk = trainTodayDk();
   const parts = [];
   const lastDk = trainLastSessionDk(t.log, dk);
-  if (lastDk && lastDk === addDaysDk(dk, -1) && !t.checks[dk]) {
-    parts.push(`<div class="tx-today-check">
-      <div style="font-size:13px;font-weight:600;margin-bottom:8px">How's your shoulder this morning, compared with before yesterday's session?</div>
-      <div style="display:flex;gap:6px">
-        <button class="btn btn-sm" onclick="trainShoulderCheck('better')">Better</button>
-        <button class="btn btn-sm" onclick="trainShoulderCheck('same')">Same</button>
-        <button class="btn btn-sm" onclick="trainShoulderCheck('worse')">Worse</button>
-      </div></div>`);
-  } else if (t.checks[dk] === 'worse') {
-    parts.push(`<div class="tx-today-check" style="font-size:12px;color:var(--text2)">Shoulder noted as worse. Your next session drops the shoulder exercises back a level.</div>`);
+  if (lastDk && lastDk === addDaysDk(dk, -1)) {
+    const asked = trainAreasLoaded(t.log[lastDk]).filter(a => !trainCheckOf(t.checks[dk], a));
+    if (asked.length) parts.push(`<div class="tx-today-check">
+      <div style="font-size:13px;font-weight:600;margin-bottom:8px">How do these feel this morning, compared with before yesterday\u2019s session?</div>
+      ${asked.map(a => `<div class="tx-check-area"><span>${TRAIN_AREAS[a]}</span>
+        <button class="btn btn-sm" onclick="trainAreaCheck('${a}','better')">Better</button>
+        <button class="btn btn-sm" onclick="trainAreaCheck('${a}','same')">Same</button>
+        <button class="btn btn-sm" onclick="trainAreaCheck('${a}','worse')">Worse</button></div>`).join('')}</div>`);
   }
-  const scheduled = trainSessionForDow(getTodayDow());
+  const worse = Object.keys(TRAIN_AREAS).filter(a => trainCheckOf(t.checks[dk], a) === 'worse');
+  if (worse.length) parts.push(`<div class="tx-today-check" style="font-size:12px;color:var(--text2)">${worse.map(a => TRAIN_AREAS[a]).join(' and ')} noted as worse. Your next session drops ${worse.length > 1 ? 'those' : 'its'} exercises back a level.</div>`);
+  if (!t.body.some(e => e.dk > addDaysDk(dk, -7))) {
+    parts.push(`<div class="tx-today-row tx-today-check" onclick="_trainTab='progress';showPage('train')">
+      <div style="font-size:20px">⚖️</div><div style="flex:1;font-size:13px;font-weight:600">Weekly weigh-in due</div>
+      <div style="color:var(--accent);font-weight:600;font-size:13px">Log ›</div></div>`);
+  }
   const day = t.log[dk];
-  if (scheduled || day) {
-    const s = day ? day.session : scheduled;
-    const sessDef = TRAIN_SESSIONS[s];
+  const pre = dk < TRAIN_PLAN_START;
+  const scheduled = !!TRAIN_DAYS[dowOfDk(dk)];
+  const st = pre ? { behind: 0 } : trainStatus(dk);
+  if (day || scheduled || st.behind > 0) {
+    const p = trainPlanFor(dk);
+    const est = trainEstimateMinutes(p.block, p.session);
+    const title = p.prog ? `Block ${p.block} · Session ${p.slot + 1} of ${TRAIN_BLOCK_SESSIONS} · Day ${p.session}` : `Practice · Day ${p.session}`;
     const doneSets = day ? Object.values(day.ex || {}).reduce((n, e) => n + (e.sets || []).filter(x => x && x.done).length, 0) : 0;
-    const est = trainEstimateMinutes(s);
     const status = day && day.done ? `✓ Done${day.durationSec ? ' in ' + trainFormatDuration(day.durationSec) : ''}`
       : day && day.startedAt ? `⏱ In progress · ${trainClockHTML(day)}`
-      : doneSets ? `${doneSets} sets logged` : `Warm-up + ${trainSessionExercises(s).length} exercises · ${est.total} min`;
-    parts.push(`<div class="tx-today-row" onclick="showPage('train')">
+      : doneSets ? `${doneSets} sets logged`
+      : !scheduled && st.behind > 0 ? `Catch-up day · ${est.total} min` : `${TRAIN_FOCUS[p.session]} · ${est.total} min`;
+    parts.push(`<div class="tx-today-row" onclick="_trainTab='workout';showPage('train')">
       <div style="font-size:22px">🏋️</div>
       <div style="flex:1;min-width:0">
-        <div style="font-size:14px;font-weight:600">${sessDef.name} · full body${day && day.mode === 'bands' ? ' (bands)' : ''}</div>
+        <div style="font-size:14px;font-weight:600">${title}</div>
         <div style="font-size:12px;color:var(--text3)">${status}</div>
       </div>
       <div style="color:var(--accent);font-weight:600;font-size:13px">${day && day.done ? 'View' : 'Start'} ›</div>
@@ -6214,6 +6570,11 @@ function renderFoodDay(idx) {
   });
   const nt = getNutritionTargets();
   const target = nt.calories;
+  let maintNote = '';
+  try {
+    const tp = trainPlanFor(todayDateKey());
+    if (tp.prog && trainIsMaintenanceWeek(tp.block, tp.slot)) maintNote = `<div style="font-size:12px;color:var(--accent2);font-weight:600;margin-top:8px">🍽️ Maintenance week: aim for about ${nt.calories + 350} kcal a day</div>`;
+  } catch (e) { /* training data not ready */ }
   const pct = Math.min(100, Math.round((totalCal / target) * 100));
   const overBudget = totalCal > target;
   const totalHtml = `
@@ -6228,6 +6589,7 @@ function renderFoodDay(idx) {
       ${macroBarHTML('Protein', totalProtein, nt.protein, 'var(--accent2)')}
       ${macroBarHTML('Carbs', totalCarbs, nt.carbs, 'var(--accent)')}
       ${macroBarHTML('Fat', totalFat, nt.fat, '#7a5a9a')}
+      ${maintNote}
     </div>`;
 
   container.innerHTML = totalHtml + meals.map(m => {
@@ -8765,7 +9127,7 @@ if (document.readyState === 'loading') {
 </script>
 
 <!-- Build info -->
-<div style="text-align:center;padding:12px;font-size:11px;color:var(--text3);opacity:0.6">Lumio v5.91 · 22 Dec 2026 2:26 PM AEDT</div>
+<div style="text-align:center;padding:12px;font-size:11px;color:var(--text3);opacity:0.6">Lumio v5.92 · 22 Dec 2026 3:24 PM AEDT</div>
 
 </body>
 </html>
