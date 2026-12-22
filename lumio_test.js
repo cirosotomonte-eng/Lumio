@@ -640,6 +640,8 @@ check('widget: Today shows the year-progress widget', (extractFn('renderTodayTra
 check('labs: no results hardcoded in the app (they are imported)', !/results:\s*\[\s*\{\s*dk:/.test(mainScript) && !/values:\s*\{\s*(chol|ldl|alt|b12)\s*:/.test(mainScript));
 check('labs: Progress tab shows blood tests with import + manual entry', (extractFn('trainProgressHTML', mainScript) || '').includes('labsHTML()') && /onchange="labImportFile\(this\)"/.test(mainScript) && /onclick="labSaveManual\(\)"/.test(mainScript));
 ['labSaveManual','labDelete'].forEach(n => check(`labs: ${n} saves to Supabase`, (extractFn(n, mainScript) || '').includes('saveToSupabase()')));
+check('labs: file picker isn\'t restricted (iOS greys out .json)', !/accept="\.json/.test(mainScript) && /onchange="labImportFile\(this\)"/.test(mainScript));
+check('labs: picking the PDF explains which file to use', /lab report PDF\. Pick the results file instead/.test(extractFn('labImportFile', mainScript) || ''));
 check('labs: import saves to Supabase', (extractFn('labImportFile', mainScript) || '').includes('saveToSupabase()'));
 check('plan: Food tab shows maintenance-week reminder', /Maintenance week: aim for about/.test(mainScript));
 check('plan: next session comes from the session count, not the weekday', (extractFn('trainPlanFor', mainScript) || '').includes('trainPos(trainCountDone('));

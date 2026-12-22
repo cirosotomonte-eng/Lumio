@@ -2219,7 +2219,7 @@ html[data-theme="dark"] .tx-sec.stretch { background: #2e2638; }
     </div>
 
     <div class="settings-version">
-      <div class="settings-version-num" id="settings-version-num">Lumio v5.94</div>
+      <div class="settings-version-num" id="settings-version-num">Lumio v5.95</div>
       <div class="settings-version-time" id="settings-version-time">03 Sep 2026 3:53 PM AEST</div>
       <button id="settings-update-btn" onclick="checkForUpdateManual()" style="margin-top:10px;font-size:12px;color:var(--text3);border:0.5px solid var(--border);background:var(--surface2);border-radius:100px;padding:5px 14px;cursor:pointer;font-family:inherit;transition:all 0.15s">
         Check for update
@@ -2234,9 +2234,9 @@ html[data-theme="dark"] .tx-sec.stretch { background: #2e2638; }
 const SUPABASE_URL = 'https://ioholexvctxandkzcjbu.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlvaG9sZXh2Y3R4YW5ka3pjamJ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYyNDEyMDYsImV4cCI6MjA5MTgxNzIwNn0.9aXQQRJ5RVnTFxyyPGj9obEWWPGJppb9k_AXN31mrz8';
 const TABLE = 'lumio_data';
-const BUILD = 'v5.94 · 22 Dec 2026 5:05 PM AEDT';
-const BUILD_VERSION = 'v5.94';
-const BUILD_DISPLAY = '22 Dec 2026 5:05 PM AEDT';
+const BUILD = 'v5.95 · 22 Dec 2026 7:13 PM AEDT';
+const BUILD_VERSION = 'v5.95';
+const BUILD_DISPLAY = '22 Dec 2026 7:13 PM AEDT';
 
 const PROXIES = [
   u => `https://corsproxy.io/?${encodeURIComponent(u)}`,
@@ -3536,7 +3536,7 @@ function labsHTML() {
   const labs = ensureTrain().labs;
   const head = `<div class="card-label" style="margin-top:22px;display:flex;justify-content:space-between;align-items:center">Blood tests
       <span style="display:flex;gap:6px;text-transform:none;letter-spacing:0">
-        <label class="btn btn-sm" style="font-size:11px;padding:3px 9px;cursor:pointer">Import file<input type="file" accept=".json,application/json" style="display:none" onchange="labImportFile(this)"></label>
+        <label class="btn btn-sm" style="font-size:11px;padding:3px 9px;cursor:pointer">Import file<input type="file" style="display:none" onchange="labImportFile(this)"></label>
         <button class="btn btn-sm" style="font-size:11px;padding:3px 9px" onclick="labToggleAdd()">${_labAddOpen ? 'Close' : 'Add results'}</button>
       </span></div>`;
   const add = _labAddOpen ? `<div class="tx-form">
@@ -3573,6 +3573,11 @@ function labsHTML() {
 function labImportFile(input) {
   const file = input.files && input.files[0];
   if (!file) return;
+  if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf') {
+    alert('That\u2019s the lab report PDF. Pick the results file instead: lumio-blood-tests.json (save it to Files from the Claude chat first).');
+    input.value = '';
+    return;
+  }
   const reader = new FileReader();
   reader.onload = () => {
     try {
@@ -9366,7 +9371,7 @@ if (document.readyState === 'loading') {
 </script>
 
 <!-- Build info -->
-<div style="text-align:center;padding:12px;font-size:11px;color:var(--text3);opacity:0.6">Lumio v5.94 · 22 Dec 2026 5:05 PM AEDT</div>
+<div style="text-align:center;padding:12px;font-size:11px;color:var(--text3);opacity:0.6">Lumio v5.95 · 22 Dec 2026 7:13 PM AEDT</div>
 
 </body>
 </html>
