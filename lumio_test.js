@@ -481,10 +481,13 @@ check('train: showPage routes to renderTrain', /if \(name === 'train'\) renderTr
 check('train: Today card container present', /id="today-train-card"/.test(html));
 check('train: renderToday renders the train card', (extractFn('renderToday', mainScript) || '').includes('renderTodayTrainCard()'));
 check('train: state model has train + nutrition', /train: \{ log: \{\}, checks: \{\}, videos: \{\} \}/.test(mainScript) && /nutrition: \{ weightKg: null, calories: 1950/.test(mainScript));
-['renderTrain','trainExerciseHTML','renderTodayTrainCard','getNutritionTargets','openNutritionModal','saveNutrition','macroBarHTML','trainHistoryHTML']
+['renderTrain','trainExerciseHTML','trainSectionHead','trainCheckRowHTML','renderTodayTrainCard','getNutritionTargets','openNutritionModal','saveNutrition','macroBarHTML','trainHistoryHTML']
   .forEach(n => check(`train: function ${n} survived edits`, new RegExp(`function ${n}\\s*\\(`).test(mainScript)));
-['trainPickSession','trainSetMode','trainSwap','trainSetField','trainToggleSet','trainSetPain','trainPinVideo','trainClearVideo','trainFinish','trainShoulderCheck','saveNutrition']
+['trainToggleCheck','trainPickSession','trainSetMode','trainSwap','trainSetField','trainToggleSet','trainSetPain','trainPinVideo','trainClearVideo','trainFinish','trainShoulderCheck','saveNutrition']
   .forEach(n => check(`train: ${n} saves to Supabase`, (extractFn(n, mainScript) || '').includes('saveToSupabase()')));
+check('train: page shows Warm-up, Workout and Stretch headings', /trainSectionHead\('warm', '1', 'Warm-up'/.test(mainScript) && /trainSectionHead\('work', '2', 'Workout'/.test(mainScript) && /trainSectionHead\('stretch', '3', 'Stretch'/.test(mainScript));
+check('train: card shows last time line', /Last time \(\$\{trainDateLabel\(last\.dk\)\}\)/.test(mainScript));
+check('train: ticking a set fills reps + weight from last time', (f => f.includes('trainSetDefaults(') && f.includes('s.r = d.r') && f.includes('s.w = d.w'))(extractFn('trainToggleSet', mainScript) || ''));
 check('nutrition: modal present', /id="modal-nutrition"/.test(html) && /id="nt-weight"/.test(html));
 check('nutrition: food total uses live targets (no hardcoded 1950)', !/const target = 1950;/.test(mainScript) && /const nt = getNutritionTargets\(\);\s*const target = nt\.calories;/.test(mainScript));
 check('nutrition: food total shows carbs + fat bars', /macroBarHTML\('Carbs'/.test(mainScript) && /macroBarHTML\('Fat'/.test(mainScript));
@@ -494,18 +497,36 @@ try {
   const start = mainScript.indexOf('// ══ Train:');
   const end = mainScript.indexOf('// ── State access ──');
   const T = new Function(mainScript.slice(start, end) +
-    '\nreturn { TRAIN_DAYS, TRAIN_SESSIONS, TRAIN_EX, TRAIN_WARMUP, addDaysDk, trainSessionForDow, calcMacroTargets, youtubeId, trainLastPerformance, trainLastSessionDk, trainShoulderFlag, trainSuggest };')();
+    '\nreturn { TRAIN_DAYS, TRAIN_SESSIONS, TRAIN_EX, TRAIN_WARMUP, TRAIN_STRETCH, TRAIN_MAX_MIN, addDaysDk, trainSessionForDow, trainSessionExercises, trainEstimateMinutes, trainFormatSets, trainSetDefaults, calcMacroTargets, youtubeId, trainLastPerformance, trainLastSessionDk, trainShoulderFlag, trainSuggest };')();
   // schedule
   check('train: Mon=A, Wed=B, Fri=C', T.trainSessionForDow(1) === 'A' && T.trainSessionForDow(3) === 'B' && T.trainSessionForDow(5) === 'C');
   check('train: Tue/Sun are rest days', T.trainSessionForDow(2) === null && T.trainSessionForDow(0) === null);
   // library integrity
-  const ids = [...T.TRAIN_WARMUP, ...Object.values(T.TRAIN_SESSIONS).flatMap(x => x.exercises)];
+  const ids = Object.keys(T.TRAIN_SESSIONS).flatMap(k => T.trainSessionExercises(k));
   check('train: every exercise has gym + bands versions with cues and mistakes',
     ids.every(id => { const e = T.TRAIN_EX[id]; return e && ['gym','bands'].every(v => e[v] && e[v].name && e[v].cues.length >= 3 && e[v].mistakes.length >= 1); }));
   check('train: every exercise has sets and a rep or time range', ids.every(id => { const e = T.TRAIN_EX[id]; return e.sets > 0 && (Array.isArray(e.reps) || Array.isArray(e.time)); }));
   check('train: no paused shoulder exercises (upright row, behind-neck, dips)',
     !Object.values(T.TRAIN_EX).some(e => /upright row|behind.the.neck|\bdips?\b/i.test(e.gym.name + e.bands.name)));
-  check('train: warm-up has external rotation, face pull, wall slide', T.TRAIN_WARMUP.join() === 'band-er,face-pull,wall-slide');
+  check('train: warm-up has cardio + shoulder prep (external rotation, wall slide)', ['w-cardio','w-er','w-wallslide'].every(id => T.TRAIN_WARMUP.some(w => w.id === id)));
+  check('train: warm-up and stretch items all have a dose and cues', [...T.TRAIN_WARMUP, ...T.TRAIN_STRETCH].every(x => x.name && x.dose && x.sec > 0 && x.cues.length >= 2));
+  check('train: chest stretch keeps elbow below shoulder height', /BELOW shoulder height/.test(T.TRAIN_STRETCH.find(x => x.id === 's-chest').cues.join(' ')));
+  Object.keys(T.TRAIN_SESSIONS).forEach(k => {
+    const est = T.trainEstimateMinutes(k);
+    check(`train: Day ${k} warm-up + workout fits in 30 min (${est.total})`, est.total <= T.TRAIN_MAX_MIN && est.warm >= 4);
+    check(`train: Day ${k} is two supersets of two`, T.TRAIN_SESSIONS[k].blocks.length === 2 && T.TRAIN_SESSIONS[k].blocks.every(b => b.exercises.length === 2 && b.rounds === 3));
+  });
+  check('train: stretching is separate from the 30 min', T.trainEstimateMinutes('A').stretch >= 5 && T.trainEstimateMinutes('A').total === T.trainEstimateMinutes('A').warm + T.trainEstimateMinutes('A').work);
+  // remembering last time
+  const lastTop = { sets: [{w:'14',r:'12',done:true},{w:'14',r:'11',done:true},{w:'14',r:'10',done:true}] };
+  check('memory: last time formatted as weight × reps', T.trainFormatSets(lastTop.sets, 'kg') === '14 kg × 12, 11, 10');
+  check('memory: mixed weights listed per set', T.trainFormatSets([{w:'14',r:'12',done:true},{w:'16',r:'8',done:true}], 'kg') === '14kg×12, 16kg×8');
+  check('memory: bands formatted by colour', T.trainFormatSets([{w:'red',r:'12',done:true}], 'band') === 'red × 12');
+  const sugStay = T.trainSuggest(T.TRAIN_EX['db-bench'], 'gym', lastTop, false);
+  const d1 = T.trainSetDefaults(lastTop, sugStay, 1);
+  check('memory: set 2 pre-fills last weight and last reps', d1.w === '14' && d1.r === '11');
+  check('memory: first time leaves boxes empty', (d => d.w === '' && d.r === '')(T.trainSetDefaults(null, { load: null }, 0)));
+  check('memory: progression pre-fills the new weight', T.trainSetDefaults({ sets: [{w:'14',r:'12',done:true},{w:'14',r:'12',done:true},{w:'14',r:'12',done:true}] }, { load: 16 }, 0).w === '16');
   // dates
   check('train: addDaysDk crosses year', T.addDaysDk('2026-12-31', 1) === '2027-01-01');
   check('train: addDaysDk back across Feb', T.addDaysDk('2026-03-01', -1) === '2026-02-28');
@@ -529,7 +550,7 @@ try {
   check('progress: shoulder flag ignores non-shoulder exercise', T.trainSuggest(T.TRAIN_EX['goblet-squat'], 'gym', top, true).load === 16);
   check('progress: no history → no load, first-time message', T.trainSuggest(bench, 'gym', null, false).load === null);
   check('progress: bands all-top → stronger band', /stronger band/.test(T.trainSuggest(bench, 'bands', { sets: top.sets.map(s => ({...s, w:'red'})) }, false).msg));
-  check('progress: timed plank message', /add 10s/.test(T.trainSuggest(T.TRAIN_EX['plank'], 'gym', { sets: [{r:'45',done:true},{r:'45',done:true},{r:'45',done:true}] }, false).msg));
+  check('progress: timed exercise message', /add 10s/i.test(T.trainSuggest({ sets: 3, time: [30, 45], inc: 0 }, 'gym', { sets: [{r:'45',done:true},{r:'45',done:true},{r:'45',done:true}] }, false).msg));
   // history + shoulder flag
   const log = {
     '2026-12-14': { session:'A', mode:'gym', ex: { 'db-bench': { sets: [{w:'12',r:'12',done:true}], pain: 2 } } },
