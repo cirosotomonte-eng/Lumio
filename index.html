@@ -1219,6 +1219,13 @@ label { font-size: 13px; color: var(--text2); display: block; margin-bottom: 5px
 .tx-form-row input { font-size: 15px; padding: 8px 10px; }
 .tx-check-area { display: flex; align-items: center; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
 .tx-check-area span { font-size: 13px; color: var(--text2); width: 82px; }
+.tx-pw { cursor: pointer; }
+.tx-pw-title { font-size: 14px; font-weight: 600; color: var(--text); }
+.tx-pw-st { font-size: 12px; font-weight: 600; color: var(--accent2); margin-top: 2px; }
+.tx-pw-sub { font-size: 12px; color: var(--text2); margin-top: 6px; line-height: 1.4; }
+.tx-pw-track { height: 6px; background: var(--border); border-radius: 100px; overflow: hidden; margin-top: 6px; }
+.tx-pw-track div { height: 100%; background: #7a5a9a; border-radius: 100px; }
+.tx-pw-cap { font-size: 11px; color: var(--text3); margin-top: 3px; }
 .tx-summary { font-size: 12.5px; color: var(--text2); margin-bottom: 12px; }
 .tx-sec { display: flex; align-items: center; gap: 12px; margin: 22px 0 10px; padding: 12px 14px; border-radius: var(--rad-lg); }
 .tx-sec.warm { background: var(--accent-bg); }
@@ -2199,7 +2206,7 @@ html[data-theme="dark"] .tx-sec.stretch { background: #2e2638; }
     </div>
 
     <div class="settings-version">
-      <div class="settings-version-num" id="settings-version-num">Lumio v5.92</div>
+      <div class="settings-version-num" id="settings-version-num">Lumio v5.93</div>
       <div class="settings-version-time" id="settings-version-time">03 Sep 2026 3:53 PM AEST</div>
       <button id="settings-update-btn" onclick="checkForUpdateManual()" style="margin-top:10px;font-size:12px;color:var(--text3);border:0.5px solid var(--border);background:var(--surface2);border-radius:100px;padding:5px 14px;cursor:pointer;font-family:inherit;transition:all 0.15s">
         Check for update
@@ -2214,9 +2221,9 @@ html[data-theme="dark"] .tx-sec.stretch { background: #2e2638; }
 const SUPABASE_URL = 'https://ioholexvctxandkzcjbu.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlvaG9sZXh2Y3R4YW5ka3pjamJ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYyNDEyMDYsImV4cCI6MjA5MTgxNzIwNn0.9aXQQRJ5RVnTFxyyPGj9obEWWPGJppb9k_AXN31mrz8';
 const TABLE = 'lumio_data';
-const BUILD = 'v5.92 · 22 Dec 2026 3:24 PM AEDT';
-const BUILD_VERSION = 'v5.92';
-const BUILD_DISPLAY = '22 Dec 2026 3:24 PM AEDT';
+const BUILD = 'v5.93 · 22 Dec 2026 3:37 PM AEDT';
+const BUILD_VERSION = 'v5.93';
+const BUILD_DISPLAY = '22 Dec 2026 3:37 PM AEDT';
 
 const PROXIES = [
   u => `https://corsproxy.io/?${encodeURIComponent(u)}`,
@@ -2885,6 +2892,16 @@ function trainDayCounts(day) {
 function trainCountDone(log, start, beforeDk) {
   return Object.keys(log || {}).filter(dk => dk >= start && dk < beforeDk && trainDayCounts(log[dk])).length;
 }
+// After a session is deleted, re-label the counted sessions in date order so
+// the plan has no gap or repeat (logged sets are keyed by exercise, so the
+// weights and reps you remember are unaffected).
+function trainRenumber(log, start) {
+  Object.keys(log || {}).filter(dk => dk >= start && trainDayCounts(log[dk])).sort().forEach((dk, i) => {
+    const p = trainPos(i);
+    Object.assign(log[dk], { block: p.block, slot: p.slot, session: p.session });
+  });
+  return log;
+}
 // Planned sessions (Mon/Wed/Fri) on days in [start, endDk].
 function trainExpected(start, endDk) {
   if (endDk < start) return 0;
@@ -3203,7 +3220,8 @@ function trainWorkoutHTML() {
     (day && day.done
       ? `<div class="tx-done-banner">✓ Workout done${day.durationSec ? ' in ' + trainFormatDuration(day.durationSec) : ''}. Nice work 💪🏻
            ${day.startedAt ? `<button class="tx-resume" onclick="trainResume()">Pressed it by mistake? Resume the timer</button>` : ''}</div>`
-      : `<button class="btn btn-accent" style="width:100%;justify-content:center;margin-top:10px" onclick="trainFinish()">Finish workout</button>`);
+      : `<button class="btn btn-accent" style="width:100%;justify-content:center;margin-top:10px" onclick="trainFinish()">Finish workout</button>`) +
+    (day ? `<button class="tx-resume" style="color:var(--danger)" onclick="trainDeleteSession('${dk}')">Delete today’s session</button>` : '');
   const stretch = trainSectionHead('stretch', '3', 'Stretch', `${est.stretch} min`, 'After the workout, not part of the 30') +
     TRAIN_STRETCH.map(x => trainCheckRowHTML('stretch', x, day, mode)).join('');
   return trainPlanHeadHTML(c, st) + notes.join('') + modes + summary + timer + warm + work + stretch + trainHistoryHTML(dk);
@@ -3308,14 +3326,30 @@ function trainExerciseHTML(planId, tag, c) {
 
 function trainHistoryHTML(today) {
   const log = ensureTrain().log;
-  const days = Object.keys(log).filter(dk => dk !== today && log[dk] && Object.values(log[dk].ex || {}).some(e => (e.sets || []).some(s => s && s.done))).sort().reverse().slice(0, 6);
+  const days = Object.keys(log).filter(dk => dk !== today && log[dk] && (log[dk].startedAt || Object.values(log[dk].ex || {}).some(e => (e.sets || []).some(s => s && s.done)))).sort().reverse().slice(0, 8);
   if (!days.length) return '';
   return `<div class="card-label" style="margin-top:18px">Recent sessions</div>` + days.map(dk => {
     const d = log[dk];
     const sets = Object.values(d.ex || {}).reduce((n, e) => n + (e.sets || []).filter(s => s && s.done).length, 0);
     const where = d.prog ? `Block ${d.block} · S${(d.slot || 0) + 1}` : 'Practice';
-    return `<div class="tx-hist"><b>${trainDateLabel(dk)}</b> · ${where} · Day ${d.session} · ${d.mode === 'bands' ? 'bands' : 'gym'} · ${sets} sets${d.durationSec ? ` · ${trainFormatDuration(d.durationSec)}` : ''}</div>`;
+    return `<div class="tx-hist" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <span><b>${trainDateLabel(dk)}</b> · ${where} · Day ${d.session} · ${d.mode === 'bands' ? 'bands' : 'gym'} · ${sets} sets${d.durationSec ? ` · ${trainFormatDuration(d.durationSec)}` : ''}</span>
+      <button onclick="trainDeleteSession('${dk}')" style="border:none;background:none;color:var(--text3);cursor:pointer;font-size:15px;flex-shrink:0" title="Delete session">✕</button></div>`;
   }).join('');
+}
+
+function trainDeleteSession(dk) {
+  const t = ensureTrain();
+  const day = t.log[dk];
+  if (!day) return;
+  const sets = Object.values(day.ex || {}).reduce((n, e) => n + (e.sets || []).filter(s => s && s.done).length, 0);
+  const what = dk === trainTodayDk() ? 'today\u2019s session' : 'the session from ' + trainDateLabel(dk);
+  if (!confirm(`Delete ${what}${sets ? ` and its ${sets} logged set${sets > 1 ? 's' : ''}` : ''}? This can\u2019t be undone.`)) return;
+  delete t.log[dk];
+  trainRenumber(t.log, TRAIN_PLAN_START);
+  saveToSupabase();
+  renderTrain();
+  renderTodayTrainCard();
 }
 
 // ── Progress tab ──
@@ -3589,6 +3623,54 @@ function trainAreaCheck(area, answer) {
 }
 
 // ── Today card: next session, catch-ups, next-morning checks, weigh-ins ──
+// Year-progress widget on the Today tab: sessions ring + body-fat journey.
+function trainProgressWidgetHTML() {
+  const t = ensureTrain();
+  const dk = trainTodayDk();
+  const total = TRAIN_TOTAL_BLOCKS * TRAIN_BLOCK_SESSIONS;
+  const pre = dk < TRAIN_PLAN_START;
+  const st = pre ? { done: 0, behind: 0 } : trainStatus(dk);
+  const pct = st.done / total;
+  const R = 34, C = 2 * Math.PI * R;
+  const ring = `<svg width="84" height="84" viewBox="0 0 84 84" role="img" aria-label="${st.done} of ${total} sessions">
+    <circle cx="42" cy="42" r="${R}" fill="none" stroke="var(--border)" stroke-width="8"/>
+    ${st.done ? `<circle cx="42" cy="42" r="${R}" fill="none" stroke="var(--accent2)" stroke-width="8" stroke-linecap="round"
+      stroke-dasharray="${(C * pct).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 42 42)"/>` : ''}
+    <text x="42" y="40" text-anchor="middle" font-size="18" font-weight="700" fill="var(--text)">${st.done}</text>
+    <text x="42" y="55" text-anchor="middle" font-size="9" fill="var(--text3)">of ${total}</text></svg>`;
+  const block = Math.min(TRAIN_TOTAL_BLOCKS, Math.floor(st.done / TRAIN_BLOCK_SESSIONS) + 1);
+  const status = pre ? 'Starts Mon 4 Jan' : st.behind > 0 ? `${st.behind} behind: catch up on a rest day` : st.behind < 0 ? `${-st.behind} ahead of plan` : 'On track';
+  const body = [...t.body].sort((a, b) => a.dk < b.dk ? -1 : 1).filter(e => e.bf != null || e.weight != null);
+  let bodyLine = '<div class="tx-pw-sub">Log your first weigh-in in Progress to track your body-fat journey.</div>';
+  if (body.length) {
+    const base = body[0], last = body[body.length - 1];
+    const bits = [];
+    if (base.weight != null && last.weight != null && last !== base) {
+      const d = Math.round((base.weight - last.weight) * 10) / 10;
+      bits.push(d > 0 ? `${d} kg down` : d < 0 ? `${-d} kg up` : 'weight steady');
+    }
+    let way = 0;
+    if (base.bf != null && last.bf != null && base.bf > TRAIN_BF_TARGET) {
+      way = Math.max(0, Math.min(1, (base.bf - last.bf) / (base.bf - TRAIN_BF_TARGET)));
+      bits.push(`${last.bf}% body fat → ${TRAIN_BF_TARGET}%`);
+    }
+    bodyLine = `<div class="tx-pw-sub">${bits.join(' · ') || 'Keep logging weekly'}</div>
+      <div class="tx-pw-track"><div style="width:${Math.round(way * 100)}%"></div></div>
+      <div class="tx-pw-cap">${Math.round(way * 100)}% of the way to ${TRAIN_BF_TARGET}%</div>`;
+  }
+  return `<div class="card mb-12 tx-pw" onclick="_trainTab='progress';showPage('train')">
+    <div class="card-label">Year progress</div>
+    <div style="display:flex;gap:14px;align-items:center">
+      ${ring}
+      <div style="flex:1;min-width:0">
+        <div class="tx-pw-title">Block ${block} of ${TRAIN_TOTAL_BLOCKS} · ${Math.round(pct * 100)}% of the year</div>
+        <div class="tx-pw-st" style="${st.behind > 0 ? 'color:var(--accent)' : ''}">${status}</div>
+        ${bodyLine}
+      </div>
+    </div>
+  </div>`;
+}
+
 function renderTodayTrainCard() {
   const el = document.getElementById('today-train-card');
   if (!el) return;
@@ -3634,7 +3716,7 @@ function renderTodayTrainCard() {
       <div style="color:var(--accent);font-weight:600;font-size:13px">${day && day.done ? 'View' : 'Start'} ›</div>
     </div>`);
   }
-  el.innerHTML = parts.length ? `<div class="card mb-12"><div class="card-label">Training</div>${parts.join('')}</div>` : '';
+  el.innerHTML = trainProgressWidgetHTML() + (parts.length ? `<div class="card mb-12"><div class="card-label">Training</div>${parts.join('')}</div>` : '');
   trainEnsureTicker();
 }
 
@@ -9127,7 +9209,7 @@ if (document.readyState === 'loading') {
 </script>
 
 <!-- Build info -->
-<div style="text-align:center;padding:12px;font-size:11px;color:var(--text3);opacity:0.6">Lumio v5.92 · 22 Dec 2026 3:24 PM AEDT</div>
+<div style="text-align:center;padding:12px;font-size:11px;color:var(--text3);opacity:0.6">Lumio v5.93 · 22 Dec 2026 3:37 PM AEDT</div>
 
 </body>
 </html>

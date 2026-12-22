@@ -483,7 +483,7 @@ check('train: renderToday renders the train card', (extractFn('renderToday', mai
 check('train: state model has train + nutrition', /train: \{ log: \{\}, checks: \{\}, videos: \{\} \}/.test(mainScript) && /nutrition: \{ weightKg: null, calories: 1950/.test(mainScript));
 ['renderTrain','trainWorkoutHTML','trainProgressHTML','trainPlanHeadHTML','trainLineChartSVG','trainExerciseHTML','trainSectionHead','trainCheckRowHTML','renderTodayTrainCard','getNutritionTargets','openNutritionModal','saveNutrition','macroBarHTML','trainHistoryHTML']
   .forEach(n => check(`train: function ${n} survived edits`, new RegExp(`function ${n}\\s*\\(`).test(mainScript)));
-['trainToggleCheck','trainPickSession','trainSetMode','trainSwap','trainSetField','trainToggleSet','trainSetPain','trainPinVideo','trainClearVideo','trainFinish','trainAreaCheck','trainSaveWeighIn','trainDeleteWeighIn','saveNutrition']
+['trainToggleCheck','trainPickSession','trainSetMode','trainSwap','trainSetField','trainToggleSet','trainSetPain','trainPinVideo','trainClearVideo','trainFinish','trainAreaCheck','trainSaveWeighIn','trainDeleteWeighIn','trainDeleteSession','saveNutrition']
   .forEach(n => check(`train: ${n} saves to Supabase`, (extractFn(n, mainScript) || '').includes('saveToSupabase()')));
 check('train: page shows Warm-up, Workout and Stretch headings', /trainSectionHead\('warm', '1', 'Warm-up'/.test(mainScript) && /trainSectionHead\('work', '2', 'Workout'/.test(mainScript) && /trainSectionHead\('stretch', '3', 'Stretch'/.test(mainScript));
 check('train: card shows last time line', /Last time \(\$\{trainDateLabel\(last\.dk\)\}\)/.test(mainScript));
@@ -503,7 +503,7 @@ try {
   const start = mainScript.indexOf('// ══ Train:');
   const end = mainScript.indexOf('// ── State access ──');
   const T = new Function(mainScript.slice(start, end) +
-    '\nreturn { TRAIN_DAYS, TRAIN_PLAN_START, TRAIN_BLOCK_SESSIONS, TRAIN_TOTAL_BLOCKS, TRAIN_TEMPLATES, TRAIN_EX, TRAIN_WARMUP, TRAIN_STRETCH, TRAIN_MAX_MIN, TRAIN_AREAS, addDaysDk, dowOfDk, trainSessionForDow, trainTemplate, trainSessionBlocks, trainSessionExercises, trainEstimateMinutes, trainPos, trainCountDone, trainExpected, trainIsMaintenanceWeek, trainPainOf, trainCheckOf, trainAreaFlags, trainAreasLoaded, trainResolveEx, trainDropBack, trainFormatSets, trainSetDefaults, trainElapsedSec, trainFormatDuration, calcMacroTargets, youtubeId, trainLastPerformance, trainLastSessionDk, trainSuggest, trainBodyTargets, trainBests };')();
+    '\nreturn { TRAIN_DAYS, TRAIN_PLAN_START, TRAIN_BLOCK_SESSIONS, TRAIN_TOTAL_BLOCKS, TRAIN_TEMPLATES, TRAIN_EX, TRAIN_WARMUP, TRAIN_STRETCH, TRAIN_MAX_MIN, TRAIN_AREAS, addDaysDk, dowOfDk, trainSessionForDow, trainTemplate, trainSessionBlocks, trainSessionExercises, trainEstimateMinutes, trainPos, trainCountDone, trainRenumber, trainExpected, trainIsMaintenanceWeek, trainPainOf, trainCheckOf, trainAreaFlags, trainAreasLoaded, trainResolveEx, trainDropBack, trainFormatSets, trainSetDefaults, trainElapsedSec, trainFormatDuration, calcMacroTargets, youtubeId, trainLastPerformance, trainLastSessionDk, trainSuggest, trainBodyTargets, trainBests };')();
   // ── the year plan ──
   check('plan: starts Monday 4 Jan 2027', T.TRAIN_PLAN_START === '2027-01-04' && T.dowOfDk(T.TRAIN_PLAN_START) === 1);
   check('plan: 13 blocks × 12 sessions = 156', T.TRAIN_TOTAL_BLOCKS * T.TRAIN_BLOCK_SESSIONS === 156);
@@ -523,6 +523,17 @@ try {
   };
   check('plan: counts finished or logged sessions only', T.trainCountDone(plog, '2027-01-04', '2027-01-11') === 2);
   check('plan: missed session = next session stays the same (counted by sessions)', T.trainPos(T.trainCountDone(plog, '2027-01-04', '2027-01-11')).session === 'C');
+  // deleting a session re-labels the rest in order: no gap, no repeat
+  const dlog = {
+    '2027-01-04': { prog: true, done: true, block: 1, slot: 0, session: 'A', ex: {} },
+    '2027-01-08': { prog: true, done: true, block: 1, slot: 2, session: 'C', ex: {} },
+    '2027-01-11': { prog: true, done: true, block: 1, slot: 3, session: 'A', ex: {} },
+    '2026-12-22': { prog: false, done: true, session: 'B', ex: {} },
+  };
+  T.trainRenumber(dlog, '2027-01-04');
+  check('delete: later sessions re-labelled in order', dlog['2027-01-08'].session === 'B' && dlog['2027-01-08'].slot === 1 && dlog['2027-01-11'].session === 'C' && dlog['2027-01-11'].slot === 2);
+  check('delete: practice sessions untouched', dlog['2026-12-22'].session === 'B' && dlog['2026-12-22'].slot === undefined);
+  check('delete: next session follows the count', T.trainPos(T.trainCountDone(dlog, '2027-01-04', '2027-01-12')).session === 'A');
   check('plan: maintenance week = week 1 of blocks 4, 7, 10, 13', T.trainIsMaintenanceWeek(4, 0) && T.trainIsMaintenanceWeek(13, 2) && !T.trainIsMaintenanceWeek(4, 3) && !T.trainIsMaintenanceWeek(1, 0) && !T.trainIsMaintenanceWeek(3, 0));
   // ── library integrity ──
   const allIds = [...new Set([1,2,3,4].flatMap(b => 'ABC'.split('').flatMap(k => T.trainSessionExercises(b, k))))];
@@ -609,6 +620,10 @@ try {
 } catch (e) { fails.push('train extraction: ' + e.message); fail++; }
 
 check('plan: no personal body data hardcoded in the app', !/weight:\s*\d/.test(mainScript.slice(mainScript.indexOf('// ══ Train:'), mainScript.indexOf('// ── State access ──'))));
+check('delete: session delete confirms, removes and re-labels', (f => f.includes('confirm(') && f.includes('delete t.log[dk]') && f.includes('trainRenumber('))(extractFn('trainDeleteSession', mainScript) || ''));
+check('delete: today\'s session can be deleted from the workout page', /onclick="trainDeleteSession\('\$\{dk\}'\)">Delete today/.test(mainScript));
+check('delete: every recent session has a delete button', (extractFn('trainHistoryHTML', mainScript) || '').includes('trainDeleteSession('));
+check('widget: Today shows the year-progress widget', (extractFn('renderTodayTrainCard', mainScript) || '').includes('trainProgressWidgetHTML()') && /Year progress/.test(extractFn('trainProgressWidgetHTML', mainScript) || ''));
 check('plan: Food tab shows maintenance-week reminder', /Maintenance week: aim for about/.test(mainScript));
 check('plan: next session comes from the session count, not the weekday', (extractFn('trainPlanFor', mainScript) || '').includes('trainPos(trainCountDone('));
 check('progress: weigh-in form + charts present', /id="tb-weight"/.test(mainScript) && /trainLineChartSVG\(bfPts/.test(mainScript));
