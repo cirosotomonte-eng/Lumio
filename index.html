@@ -1226,6 +1226,19 @@ label { font-size: 13px; color: var(--text2); display: block; margin-bottom: 5px
 .tx-pw-track { height: 6px; background: var(--border); border-radius: 100px; overflow: hidden; margin-top: 6px; }
 .tx-pw-track div { height: 100%; background: #7a5a9a; border-radius: 100px; }
 .tx-pw-cap { font-size: 11px; color: var(--text3); margin-top: 3px; }
+.tx-lab { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 0.5px solid var(--border); }
+.tx-lab:last-of-type { border-bottom: 0; }
+.tx-lab-name { font-size: 13.5px; font-weight: 600; color: var(--text); }
+.tx-lab-meta { font-size: 11px; color: var(--text3); margin-top: 2px; overflow-wrap: anywhere; }
+.tx-lab-v { width: 70px; text-align: right; font-size: 16px; font-weight: 700; flex-shrink: 0; color: var(--accent2); }
+.tx-lab-v span { display: block; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
+.tx-lab-v.high, .tx-lab-v.low { color: var(--danger); }
+.tx-lab-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tx-lab-grid label { font-size: 11px; color: var(--text3); display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.tx-lab-grid input { font-size: 15px; padding: 8px 10px; }
+.tx-lab-dates { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.tx-lab-date { font-size: 11px; color: var(--text2); background: var(--surface2); border-radius: 100px; padding: 3px 4px 3px 10px; display: inline-flex; align-items: center; gap: 2px; }
+.tx-lab-date button { border: none; background: none; color: var(--text3); cursor: pointer; font-size: 12px; padding: 0 4px; }
 .tx-summary { font-size: 12.5px; color: var(--text2); margin-bottom: 12px; }
 .tx-sec { display: flex; align-items: center; gap: 12px; margin: 22px 0 10px; padding: 12px 14px; border-radius: var(--rad-lg); }
 .tx-sec.warm { background: var(--accent-bg); }
@@ -2206,7 +2219,7 @@ html[data-theme="dark"] .tx-sec.stretch { background: #2e2638; }
     </div>
 
     <div class="settings-version">
-      <div class="settings-version-num" id="settings-version-num">Lumio v5.93</div>
+      <div class="settings-version-num" id="settings-version-num">Lumio v5.94</div>
       <div class="settings-version-time" id="settings-version-time">03 Sep 2026 3:53 PM AEST</div>
       <button id="settings-update-btn" onclick="checkForUpdateManual()" style="margin-top:10px;font-size:12px;color:var(--text3);border:0.5px solid var(--border);background:var(--surface2);border-radius:100px;padding:5px 14px;cursor:pointer;font-family:inherit;transition:all 0.15s">
         Check for update
@@ -2221,9 +2234,9 @@ html[data-theme="dark"] .tx-sec.stretch { background: #2e2638; }
 const SUPABASE_URL = 'https://ioholexvctxandkzcjbu.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlvaG9sZXh2Y3R4YW5ka3pjamJ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYyNDEyMDYsImV4cCI6MjA5MTgxNzIwNn0.9aXQQRJ5RVnTFxyyPGj9obEWWPGJppb9k_AXN31mrz8';
 const TABLE = 'lumio_data';
-const BUILD = 'v5.93 · 22 Dec 2026 3:37 PM AEDT';
-const BUILD_VERSION = 'v5.93';
-const BUILD_DISPLAY = '22 Dec 2026 3:37 PM AEDT';
+const BUILD = 'v5.94 · 22 Dec 2026 5:05 PM AEDT';
+const BUILD_VERSION = 'v5.94';
+const BUILD_DISPLAY = '22 Dec 2026 5:05 PM AEDT';
 
 const PROXIES = [
   u => `https://corsproxy.io/?${encodeURIComponent(u)}`,
@@ -2711,8 +2724,6 @@ async function saveToSupabase() {
 // Full body every session, each day with its own focus; exercises change
 // every block (4 templates in rotation). Joint-friendly exercise choices
 // throughout; gated lifts wait until their area has been pain-free.
-//
-//
 // Pain rule per area: ≤3/10 fine; 4 = keep it light; ≥5 = stop that lift
 // today. Pain ≥5 or a "worse" next-morning check drops that area's lifts back.
 const TRAIN_DAYS = { 1: 'A', 3: 'B', 5: 'C' }; // planned days: Mon / Wed / Fri
@@ -2761,6 +2772,23 @@ const TRAIN_STRETCH = [
 // 4 block templates in rotation: blocks 1,5,9,13 · 2,6,10 · 3,7,11 · 4,8,12.
 // Each day: superset 1 = the day's main leg lift + a pull/push, superset 2 =
 // an upper lift + a second leg/hip lift. 3 rounds, 45s rest between moves.
+// Blood-test markers the plan can move. Ranges as printed on the lab report.
+// Personal results are never in this file: they are imported once and live in Supabase.
+const LAB_GROUPS = ['Cholesterol', 'Liver', 'Blood sugar', 'Vitamins'];
+const LAB_MARKERS = {
+  chol:    { name: 'Total cholesterol', unit: 'mmol/L', hi: 5.5, group: 'Cholesterol' },
+  ldl:     { name: 'LDL (\u201cbad\u201d)', unit: 'mmol/L', hi: 3.0, group: 'Cholesterol' },
+  hdl:     { name: 'HDL (\u201cgood\u201d)', unit: 'mmol/L', lo: 1.0, group: 'Cholesterol' },
+  nonhdl:  { name: 'Non-HDL', unit: 'mmol/L', hi: 4.0, group: 'Cholesterol' },
+  trig:    { name: 'Triglycerides', unit: 'mmol/L', hi: 2.0, group: 'Cholesterol' },
+  alt:     { name: 'ALT', unit: 'U/L', hi: 39, group: 'Liver' },
+  ast:     { name: 'AST', unit: 'U/L', hi: 34, group: 'Liver' },
+  ggt:     { name: 'Gamma GT', unit: 'U/L', hi: 50, group: 'Liver' },
+  hba1c:   { name: 'HbA1c', unit: '%', lo: 4.0, hi: 5.9, group: 'Blood sugar' },
+  glucose: { name: 'Fasting glucose', unit: 'mmol/L', lo: 3.0, hi: 5.4, group: 'Blood sugar' },
+  b12:     { name: 'Vitamin B12', unit: 'pmol/L', lo: 160, hi: 650, group: 'Vitamins' },
+  vitd:    { name: 'Vitamin D', unit: 'nmol/L', lo: 50, hi: 200, group: 'Vitamins' },
+};
 const _ss = (a, b, c, d) => [
   { label: 'Superset 1', rounds: 3, rest: 45, exercises: [a, b] },
   { label: 'Superset 2', rounds: 3, rest: 45, exercises: [c, d] }];
@@ -3075,6 +3103,46 @@ function trainBests(log) {
   });
   return best;
 }
+function labFlag(id, v) {
+  const m = LAB_MARKERS[id];
+  if (!m || v == null || isNaN(v)) return null;
+  if (m.hi != null && v > m.hi) return 'high';
+  if (m.lo != null && v < m.lo) return 'low';
+  return 'ok';
+}
+function labFmt(id, v) { return ['mmol/L', '%'].includes(LAB_MARKERS[id].unit) ? Number(v).toFixed(1) : String(Math.round(v)); }
+function labRange(id) {
+  const m = LAB_MARKERS[id];
+  if (m.lo != null && m.hi != null) return `${m.lo}\u2013${m.hi}`;
+  if (m.hi != null) return `under ${Math.round((m.hi + (m.hi < 10 ? 0.1 : 1)) * 10) / 10}`;
+  return `over ${Math.round((m.lo - (m.lo < 10 ? 0.1 : 1)) * 10) / 10}`;
+}
+// Accepts {"type":"lumio-labs","results":[{"dk":"YYYY-MM-DD","values":{marker:number}}]}.
+// Keeps only known markers with numeric values; throws on anything else.
+function labParseImport(text) {
+  let j;
+  try { j = JSON.parse(text); } catch (e) { throw new Error('That isn\u2019t a valid results file.'); }
+  if (!j || j.type !== 'lumio-labs' || !Array.isArray(j.results)) throw new Error('That isn\u2019t a Lumio results file.');
+  const out = j.results.map(r => {
+    if (!r || !/^\d{4}-\d{2}-\d{2}$/.test(r.dk || '')) throw new Error('A result is missing its date.');
+    const values = {};
+    Object.keys(r.values || {}).forEach(k => {
+      const v = Number(r.values[k]);
+      if (LAB_MARKERS[k] && r.values[k] !== null && r.values[k] !== '' && !isNaN(v)) values[k] = v;
+    });
+    return { dk: r.dk, values };
+  }).filter(r => Object.keys(r.values).length);
+  if (!out.length) throw new Error('No results found in that file.');
+  return out;
+}
+function labMerge(labs, incoming) {
+  const list = Array.isArray(labs) ? labs.map(r => ({ dk: r.dk, values: Object.assign({}, r.values) })) : [];
+  incoming.forEach(r => {
+    const cur = list.find(x => x.dk === r.dk);
+    if (cur) Object.assign(cur.values, r.values); else list.push({ dk: r.dk, values: Object.assign({}, r.values) });
+  });
+  return list.sort((a, b) => a.dk < b.dk ? -1 : 1);
+}
 function _txEsc(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
 
 // ── State access ──
@@ -3085,6 +3153,7 @@ function ensureTrain() {
   if (!t.checks) t.checks = {};
   if (!t.videos) t.videos = {};
   if (!Array.isArray(t.body)) t.body = [];
+  if (!Array.isArray(t.labs)) t.labs = [];
   return t;
 }
 function trainTodayDk() { return todayDateKey(); }
@@ -3428,7 +3497,7 @@ function trainProgressHTML() {
   const bests = trainBests(t.log);
   const bestRows = Object.keys(bests).map(id => ({ id, ...bests[id] })).sort((a, b) => a.dk < b.dk ? 1 : -1).slice(0, 10)
     .map(b => `<div class="tx-hist"><b>${TRAIN_EX[b.id].gym.name}</b> · ${b.w ? b.w + ' kg × ' : ''}${b.r} reps <span style="color:var(--text3)">(${trainDateLabel(b.dk)})</span></div>`).join('');
-  return hero + bodyHtml + form + (bestRows ? `<div class="card-label" style="margin-top:18px">Best lifts</div>${bestRows}` : '');
+  return hero + bodyHtml + form + (bestRows ? `<div class="card-label" style="margin-top:18px">Best lifts</div>${bestRows}` : '') + labsHTML();
 }
 function trainSaveWeighIn() {
   const t = ensureTrain();
@@ -3447,6 +3516,94 @@ function trainDeleteWeighIn(dk) {
   const t = ensureTrain();
   if (!confirm('Delete the weigh-in from ' + trainDateLabel(dk) + '?')) return;
   t.body = t.body.filter(e => e.dk !== dk);
+  saveToSupabase();
+  renderTrain();
+}
+
+// ── Blood tests (Progress tab) ──
+let _labAddOpen = false;
+function labSparkSVG(pts, id) {
+  if (pts.length < 2) return '';
+  const m = LAB_MARKERS[id];
+  const vals = pts.map(p => p.v).concat([m.hi, m.lo].filter(x => x != null));
+  const lo = Math.min(...vals), hi = Math.max(...vals), W = 64, H = 22;
+  const x = i => 2 + (W - 4) * i / (pts.length - 1);
+  const y = v => hi === lo ? H / 2 : 2 + (H - 4) * (1 - (v - lo) / (hi - lo));
+  const band = m.hi != null ? `<line x1="0" x2="${W}" y1="${y(m.hi)}" y2="${y(m.hi)}" stroke="var(--border2)" stroke-dasharray="2 2"/>` : '';
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${band}<polyline fill="none" stroke="var(--text2)" stroke-width="1.5" points="${pts.map((p, i) => x(i) + ',' + y(p.v)).join(' ')}"/><circle cx="${x(pts.length - 1)}" cy="${y(pts[pts.length - 1].v)}" r="2.5" fill="var(--text)"/></svg>`;
+}
+function labsHTML() {
+  const labs = ensureTrain().labs;
+  const head = `<div class="card-label" style="margin-top:22px;display:flex;justify-content:space-between;align-items:center">Blood tests
+      <span style="display:flex;gap:6px;text-transform:none;letter-spacing:0">
+        <label class="btn btn-sm" style="font-size:11px;padding:3px 9px;cursor:pointer">Import file<input type="file" accept=".json,application/json" style="display:none" onchange="labImportFile(this)"></label>
+        <button class="btn btn-sm" style="font-size:11px;padding:3px 9px" onclick="labToggleAdd()">${_labAddOpen ? 'Close' : 'Add results'}</button>
+      </span></div>`;
+  const add = _labAddOpen ? `<div class="tx-form">
+      <div class="tx-form-row"><label>Test date<input type="date" id="lab-dk" value="${trainTodayDk()}"></label></div>
+      ${LAB_GROUPS.map(g => `<div class="tx-how-h" style="margin:8px 0 6px">${g}</div><div class="tx-lab-grid">${Object.keys(LAB_MARKERS).filter(k => LAB_MARKERS[k].group === g).map(k => `<label>${LAB_MARKERS[k].name}<input type="number" inputmode="decimal" step="any" id="lab-${k}" placeholder="${LAB_MARKERS[k].unit}"></label>`).join('')}</div>`).join('')}
+      <button class="btn btn-accent" style="width:100%;justify-content:center;margin-top:12px" onclick="labSaveManual()">Save results</button>
+    </div>` : '';
+  if (!labs.length) return head + add + `<div class="tx-note">No results yet. Import your results file or add them by hand.</div>`;
+  const latest = labs[labs.length - 1];
+  const groups = LAB_GROUPS.map(g => {
+    const rows = Object.keys(LAB_MARKERS).filter(k => LAB_MARKERS[k].group === g).map(k => {
+      const pts = labs.filter(r => r.values[k] != null).map(r => ({ dk: r.dk, v: r.values[k] }));
+      if (!pts.length) return '';
+      const last = pts[pts.length - 1];
+      const f = labFlag(k, last.v);
+      const trend = pts.map(p => labFmt(k, p.v)).join(' \u2192 ');
+      return `<div class="tx-lab">
+        <div style="flex:1;min-width:0">
+          <div class="tx-lab-name">${LAB_MARKERS[k].name}</div>
+          <div class="tx-lab-meta">${trend} · range ${labRange(k)} ${LAB_MARKERS[k].unit}</div>
+        </div>
+        ${labSparkSVG(pts, k)}
+        <div class="tx-lab-v ${f}">${labFmt(k, last.v)}<span>${f === 'high' ? 'High' : f === 'low' ? 'Low' : 'In range'}</span></div>
+      </div>`;
+    }).join('');
+    return rows ? `<div class="tx-how-h" style="margin:12px 0 4px">${g}</div>${rows}` : '';
+  }).join('');
+  const tests = labs.slice().reverse().map(r => `<span class="tx-lab-date">${trainDateLabel(r.dk)}<button onclick="labDelete('${r.dk}')" title="Delete these results">✕</button></span>`).join('');
+  return head + add + `<div class="tx-plan" style="padding-top:6px">${groups}
+      <div class="tx-note" style="margin-top:10px">Before your next test, skip hard training and alcohol for 2\u20133 days so liver results aren\u2019t pushed up by the workout. Latest: ${trainDateLabel(latest.dk)}.</div>
+      <div class="tx-lab-dates">${tests}</div>
+    </div>`;
+}
+function labImportFile(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const incoming = labParseImport(String(reader.result));
+      const t = ensureTrain();
+      t.labs = labMerge(t.labs, incoming);
+      saveToSupabase();
+      renderTrain();
+      alert(`Imported ${incoming.length} test date${incoming.length > 1 ? 's' : ''}.`);
+    } catch (e) { alert(e.message); }
+    input.value = '';
+  };
+  reader.readAsText(file);
+}
+function labToggleAdd() { _labAddOpen = !_labAddOpen; renderTrain(); }
+function labSaveManual() {
+  const dk = document.getElementById('lab-dk').value;
+  if (!dk) { alert('Pick the test date.'); return; }
+  const values = {};
+  Object.keys(LAB_MARKERS).forEach(k => { const v = document.getElementById('lab-' + k).value; if (v !== '' && !isNaN(Number(v))) values[k] = Number(v); });
+  if (!Object.keys(values).length) { alert('Enter at least one result.'); return; }
+  const t = ensureTrain();
+  t.labs = labMerge(t.labs, [{ dk, values }]);
+  _labAddOpen = false;
+  saveToSupabase();
+  renderTrain();
+}
+function labDelete(dk) {
+  if (!confirm('Delete the blood test results from ' + trainDateLabel(dk) + '?')) return;
+  const t = ensureTrain();
+  t.labs = t.labs.filter(r => r.dk !== dk);
   saveToSupabase();
   renderTrain();
 }
@@ -9209,7 +9366,7 @@ if (document.readyState === 'loading') {
 </script>
 
 <!-- Build info -->
-<div style="text-align:center;padding:12px;font-size:11px;color:var(--text3);opacity:0.6">Lumio v5.93 · 22 Dec 2026 3:37 PM AEDT</div>
+<div style="text-align:center;padding:12px;font-size:11px;color:var(--text3);opacity:0.6">Lumio v5.94 · 22 Dec 2026 5:05 PM AEDT</div>
 
 </body>
 </html>

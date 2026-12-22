@@ -503,7 +503,7 @@ try {
   const start = mainScript.indexOf('// ══ Train:');
   const end = mainScript.indexOf('// ── State access ──');
   const T = new Function(mainScript.slice(start, end) +
-    '\nreturn { TRAIN_DAYS, TRAIN_PLAN_START, TRAIN_BLOCK_SESSIONS, TRAIN_TOTAL_BLOCKS, TRAIN_TEMPLATES, TRAIN_EX, TRAIN_WARMUP, TRAIN_STRETCH, TRAIN_MAX_MIN, TRAIN_AREAS, addDaysDk, dowOfDk, trainSessionForDow, trainTemplate, trainSessionBlocks, trainSessionExercises, trainEstimateMinutes, trainPos, trainCountDone, trainRenumber, trainExpected, trainIsMaintenanceWeek, trainPainOf, trainCheckOf, trainAreaFlags, trainAreasLoaded, trainResolveEx, trainDropBack, trainFormatSets, trainSetDefaults, trainElapsedSec, trainFormatDuration, calcMacroTargets, youtubeId, trainLastPerformance, trainLastSessionDk, trainSuggest, trainBodyTargets, trainBests };')();
+    '\nreturn { TRAIN_DAYS, TRAIN_PLAN_START, TRAIN_BLOCK_SESSIONS, TRAIN_TOTAL_BLOCKS, TRAIN_TEMPLATES, TRAIN_EX, TRAIN_WARMUP, TRAIN_STRETCH, TRAIN_MAX_MIN, TRAIN_AREAS, addDaysDk, dowOfDk, trainSessionForDow, trainTemplate, trainSessionBlocks, trainSessionExercises, trainEstimateMinutes, trainPos, trainCountDone, trainRenumber, trainExpected, trainIsMaintenanceWeek, trainPainOf, trainCheckOf, trainAreaFlags, trainAreasLoaded, trainResolveEx, trainDropBack, trainFormatSets, trainSetDefaults, trainElapsedSec, trainFormatDuration, calcMacroTargets, youtubeId, trainLastPerformance, trainLastSessionDk, trainSuggest, trainBodyTargets, trainBests, LAB_MARKERS, LAB_GROUPS, labFlag, labFmt, labRange, labParseImport, labMerge };')();
   // ── the year plan ──
   check('plan: starts Monday 4 Jan 2027', T.TRAIN_PLAN_START === '2027-01-04' && T.dowOfDk(T.TRAIN_PLAN_START) === 1);
   check('plan: 13 blocks × 12 sessions = 156', T.TRAIN_TOTAL_BLOCKS * T.TRAIN_BLOCK_SESSIONS === 156);
@@ -608,6 +608,19 @@ try {
   check('body: month 0 = starting point', m0.bf === 30 && m0.weight === 90);
   check('body: month 3 = a quarter of the fat lost (85 kg / ~25.9%)', Math.abs(m3.weight - 85) < 0.1 && Math.abs(m3.bf - 25.9) < 0.1);
   check('body: no baseline → no targets', T.trainBodyTargets({}, 6) === null);
+  // ── blood tests ──
+  check('labs: every marker has a name, unit, group and a range', Object.values(T.LAB_MARKERS).every(m => m.name && m.unit && T.LAB_GROUPS.includes(m.group) && (m.lo != null || m.hi != null)));
+  check('labs: flags high / low / in range', T.labFlag('ldl', 3.5) === 'high' && T.labFlag('ldl', 2.9) === 'ok' && T.labFlag('b12', 120) === 'low' && T.labFlag('b12', 400) === 'ok' && T.labFlag('hdl', 1.1) === 'ok' && T.labFlag('alt', 50) === 'high' && T.labFlag('alt', 40) === 'high' && T.labFlag('alt', 39) === 'ok');
+  check('labs: ranges read like the report', T.labRange('ldl') === 'under 3.1' && T.labRange('alt') === 'under 40' && T.labRange('ast') === 'under 35' && T.labRange('ggt') === 'under 51' && T.labRange('hdl') === 'over 0.9' && T.labRange('b12') === '160–650');
+  const imp = T.labParseImport(JSON.stringify({ type: 'lumio-labs', results: [{ dk: '2030-05-01', values: { ldl: 3.5, alt: '50', hiv: 'x', bogus: 1, b12: null } }] }));
+  check('labs: values show like the report (4.0, not 4)', T.labFmt('ldl', 3) === '3.0' && T.labFmt('alt', 50) === '50' && T.labFmt('hba1c', 5.5) === '5.5');
+  check('labs: import keeps only known numeric markers', imp.length === 1 && imp[0].values.ldl === 3.5 && imp[0].values.alt === 50 && !('hiv' in imp[0].values) && !('bogus' in imp[0].values) && !('b12' in imp[0].values));
+  let bad = 0;
+  ['not json', JSON.stringify({ type: 'other', results: [] }), JSON.stringify({ type: 'lumio-labs', results: [{ values: { ldl: 1 } }] }), JSON.stringify({ type: 'lumio-labs', results: [{ dk: '2026-01-01', values: {} }] })]
+    .forEach(t => { try { T.labParseImport(t); } catch (e) { bad++; } });
+  check('labs: import rejects bad files', bad === 4);
+  const merged = T.labMerge([{ dk: '2030-01-01', values: { ldl: 3.2 } }], [{ dk: '2030-06-01', values: { ldl: 2.8 } }, { dk: '2030-01-01', values: { alt: 30 } }]);
+  check('labs: merge by date, sorted, no duplicates', merged.length === 2 && merged[0].dk === '2030-01-01' && merged[0].values.ldl === 3.2 && merged[0].values.alt === 30 && merged[1].dk === '2030-06-01');
   // ── dates, timer, macros, videos ──
   check('dates: addDaysDk crosses year', T.addDaysDk('2026-12-31', 1) === '2027-01-01');
   check('timer: running uses now', T.trainElapsedSec({ startedAt: '2026-12-23T07:00:00Z' }, Date.parse('2026-12-23T07:00:00Z') + 754000) === 754);
@@ -619,11 +632,15 @@ try {
   check('video: watch / youtu.be / shorts parsed, junk rejected', T.youtubeId('https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=10') === 'dQw4w9WgXcQ' && T.youtubeId('https://youtu.be/dQw4w9WgXcQ?si=x') === 'dQw4w9WgXcQ' && T.youtubeId('javascript:alert(1)') === null);
 } catch (e) { fails.push('train extraction: ' + e.message); fail++; }
 
-check('plan: no personal body data hardcoded in the app', !/weight:\s*\d/.test(mainScript.slice(mainScript.indexOf('// ══ Train:'), mainScript.indexOf('// ── State access ──'))));
+check('plan: no body data hardcoded in the app (entered in Progress)', !/weight:\s*\d/.test(mainScript.slice(mainScript.indexOf('// ══ Train:'), mainScript.indexOf('// ── State access ──'))));
 check('delete: session delete confirms, removes and re-labels', (f => f.includes('confirm(') && f.includes('delete t.log[dk]') && f.includes('trainRenumber('))(extractFn('trainDeleteSession', mainScript) || ''));
 check('delete: today\'s session can be deleted from the workout page', /onclick="trainDeleteSession\('\$\{dk\}'\)">Delete today/.test(mainScript));
 check('delete: every recent session has a delete button', (extractFn('trainHistoryHTML', mainScript) || '').includes('trainDeleteSession('));
 check('widget: Today shows the year-progress widget', (extractFn('renderTodayTrainCard', mainScript) || '').includes('trainProgressWidgetHTML()') && /Year progress/.test(extractFn('trainProgressWidgetHTML', mainScript) || ''));
+check('labs: no results hardcoded in the app (they are imported)', !/results:\s*\[\s*\{\s*dk:/.test(mainScript) && !/values:\s*\{\s*(chol|ldl|alt|b12)\s*:/.test(mainScript));
+check('labs: Progress tab shows blood tests with import + manual entry', (extractFn('trainProgressHTML', mainScript) || '').includes('labsHTML()') && /onchange="labImportFile\(this\)"/.test(mainScript) && /onclick="labSaveManual\(\)"/.test(mainScript));
+['labSaveManual','labDelete'].forEach(n => check(`labs: ${n} saves to Supabase`, (extractFn(n, mainScript) || '').includes('saveToSupabase()')));
+check('labs: import saves to Supabase', (extractFn('labImportFile', mainScript) || '').includes('saveToSupabase()'));
 check('plan: Food tab shows maintenance-week reminder', /Maintenance week: aim for about/.test(mainScript));
 check('plan: next session comes from the session count, not the weekday', (extractFn('trainPlanFor', mainScript) || '').includes('trainPos(trainCountDone('));
 check('progress: weigh-in form + charts present', /id="tb-weight"/.test(mainScript) && /trainLineChartSVG\(bfPts/.test(mainScript));
