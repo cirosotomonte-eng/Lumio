@@ -643,6 +643,56 @@ check('labs: Progress tab shows blood tests with import + manual entry', (extrac
 check('labs: file picker isn\'t restricted (iOS greys out .json)', !/accept="\.json/.test(mainScript) && /onchange="labImportFile\(this\)"/.test(mainScript));
 check('labs: picking the PDF explains which file to use', /lab report PDF\. Pick the results file instead/.test(extractFn('labImportFile', mainScript) || ''));
 check('labs: import saves to Supabase', (extractFn('labImportFile', mainScript) || '').includes('saveToSupabase()'));
+// ── v5.96: 3D exercise animations ──
+try {
+  const a0 = mainScript.indexOf('// ══ 3D exercise animations: engine');
+  const a1 = mainScript.indexOf('function animMakeEngine(THREE)');
+  const s0 = mainScript.indexOf('// ══ 3D exercise animations: one spec');
+  const s1 = mainScript.indexOf('// ── 3D animation player');
+  const t0 = mainScript.indexOf('// ══ Train:'), t1 = mainScript.indexOf('// ── State access ──');
+  const A = new Function(mainScript.slice(t0, t1) + mainScript.slice(a0, a1) + mainScript.slice(s0, s1) +
+    '\nreturn { ANIM_SPECS, ANIM_PTS, ANIM_TAGS, ANIM_THREE_URL, animTimeline, animKeyTime, animTotalMs, animFmt, TRAIN_EX, TRAIN_WARMUP, TRAIN_STRETCH };')();
+  const allIds = [...Object.keys(A.TRAIN_EX), ...A.TRAIN_WARMUP.map(w => w.id), ...A.TRAIN_STRETCH.map(x => x.id)];
+  check(`anim: every exercise, warm-up and stretch has an animation (${allIds.length})`, allIds.every(id => !!A.ANIM_SPECS[id]) && allIds.length === Object.keys(A.ANIM_SPECS).length);
+  const POSE_KEYS = new Set(['trunk','head','headSide','thigh','shin','foot','thighOut','shinOut','footOut','ua','fa','uaOut','faOut','dx','dy'].flatMap(k => [k, 'f_' + k]));
+  const REFS = new Set([...A.ANIM_PTS, 'up', 'fwd', 'down']);
+  const bad = [];
+  Object.entries(A.ANIM_SPECS).forEach(([id, sp]) => {
+    if (!sp.frames || sp.frames.length < 2) bad.push(id + ': <2 frames');
+    sp.frames.forEach((f, i) => {
+      if (!f.cue || !(f.move > 0) || !(f.hold >= 0)) bad.push(`${id} frame ${i}: cue/move/hold`);
+      Object.keys(f.pose).forEach(k => { if (!POSE_KEYS.has(k)) bad.push(`${id} frame ${i}: unknown pose key ${k}`); });
+      if (typeof f.pose.trunk !== 'number') bad.push(`${id} frame ${i}: no trunk angle`);
+    });
+    if (!sp.anchor || !['ankle', 'hip'].includes(sp.anchor.type)) bad.push(id + ': anchor');
+    if (!sp.views || !(sp.view in sp.views)) bad.push(id + ': default view missing');
+    (sp.works || []).forEach(w => { if (!A.ANIM_TAGS.includes(w)) bad.push(`${id}: unknown muscle ${w}`); });
+    if (!(sp.works || []).length) bad.push(id + ': no working muscles');
+    if (!(sp.tips || []).length) bad.push(id + ': no tips');
+    (sp.tips || []).forEach((t, k) => { if (!A.ANIM_PTS.includes(t.at) || !t.text) bad.push(`${id} tip ${k + 1}: ${t.at}`); });
+    (sp.angles || []).forEach(g => { if (![g.at, g.a, g.b].every(r => REFS.has(r)) || (g.frame != null && !sp.frames[g.frame])) bad.push(`${id}: angle refs`); });
+    (sp.lines || []).forEach(l => { if (!REFS.has(l.from) || !REFS.has(l.to)) bad.push(`${id}: line refs`); });
+    if (sp.path && !A.ANIM_PTS.includes(sp.path)) bad.push(`${id}: path ${sp.path}`);
+    if (A.animTotalMs(sp) > 16000) bad.push(`${id}: loop longer than 16 s`);
+  });
+  check('anim: every spec is well-formed (frames, poses, anchors, views, muscles, tips, angles, paths)', bad.length === 0, bad.slice(0, 5).join(' | '));
+  const sq = A.ANIM_SPECS['goblet-squat'];
+  check('anim: timeline settles on each key frame', A.animTimeline(sq, A.animKeyTime(sq, 1)).i === 1 && A.animTimeline(sq, A.animKeyTime(sq, 1)).settled && A.animTimeline(sq, A.animKeyTime(sq, 0)).i === 0);
+  check('anim: timeline blends between frames', (tl => !tl.settled && tl.pose.thigh > 0 && tl.pose.thigh < 84)(A.animTimeline(sq, A.animKeyTime(sq, 0) + 900)));
+  check('anim: timeline loops', A.animTimeline(sq, A.animKeyTime(sq, 1) + A.animTotalMs(sq) * 3).i === 1);
+  check('anim: angle labels format', A.animFmt('b', 160) === '20° bend' && A.animFmt('l', 34) === '34° lean' && A.animFmt('i', 156) === '24°' && A.animFmt(undefined, 45) === '45°');
+  check('anim: bench presses show the 45° elbow angle against the torso', ['db-bench', 'floor-press', 'incline-db-press', 'push-up'].every(id => (A.ANIM_SPECS[id].angles || []).some(g => g.at === 'shN' && g.a === 'spineN' && g.b === 'elN')));
+  check('anim: knee tips say track over toes (not "never past the toes")', !Object.values(A.ANIM_SPECS).some(sp => (sp.tips || []).some(t => /never (go )?past (your )?toes/i.test(t.text))) && /follow your toes/i.test(sq.tips[0].text));
+  check('anim: three.js pinned to a fixed version on jsDelivr', /^https:\/\/cdn\.jsdelivr\.net\/npm\/three@\d+\.\d+\.\d+\/build\/three\.module\.js$/.test(A.ANIM_THREE_URL));
+} catch (e) { fails.push('anim extraction: ' + e.message); fail++; }
+check('anim: three.js loads only when a card opens (no import map / top-level import)', !/<script type="importmap">/.test(html) && !/^\s*import .* from ['"]three['"]/m.test(html) && (extractFn('animEnsure', mainScript) || '').includes('await import(ANIM_THREE_URL)'));
+['animEnsure', 'animStageHTML', 'animOpen', 'animAttach', 'animTick', 'animStop', 'animSetView', 'animMakeEngine'].forEach(n => check(`anim: function ${n} survived edits`, new RegExp(`function ${n}\\s*\\(`).test(mainScript)));
+check('anim: opening a card plays its animation, closing stops it', (f => f.includes('animOpen(id)') && f.includes('animStop()'))(extractFn('trainToggleHow', mainScript) || ''));
+check('anim: re-rendered cards keep the animation in place', (extractFn('trainRerenderCard', mainScript) || '').includes('animAttach()') && (extractFn('renderTrain', mainScript) || '').includes('animAttach()'));
+check('anim: leaving the Train tab stops the animation', /if \(name !== 'train' && typeof animStop === 'function'\) animStop\(\);/.test(mainScript));
+check('anim: exercise cards show animation tips in place of plain cues (gym)', (extractFn('trainExerciseHTML', mainScript) || '').includes('animStageHTML(exId, variant)'));
+check('anim: warm-up and stretch rows show their animation', (extractFn('trainCheckRowHTML', mainScript) || '').includes('animStageHTML(item.id, mode)'));
+check('anim: a failed 3D load falls back to the video link', /Couldn\\u2019t load the 3D view/.test(extractFn('animOpen', mainScript) || ''));
 check('plan: Food tab shows maintenance-week reminder', /Maintenance week: aim for about/.test(mainScript));
 check('plan: next session comes from the session count, not the weekday', (extractFn('trainPlanFor', mainScript) || '').includes('trainPos(trainCountDone('));
 check('progress: weigh-in form + charts present', /id="tb-weight"/.test(mainScript) && /trainLineChartSVG\(bfPts/.test(mainScript));

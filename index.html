@@ -1239,6 +1239,24 @@ label { font-size: 13px; color: var(--text2); display: block; margin-bottom: 5px
 .tx-lab-dates { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .tx-lab-date { font-size: 11px; color: var(--text2); background: var(--surface2); border-radius: 100px; padding: 3px 4px 3px 10px; display: inline-flex; align-items: center; gap: 2px; }
 .tx-lab-date button { border: none; background: none; color: var(--text3); cursor: pointer; font-size: 12px; padding: 0 4px; }
+.tx-anim { margin: 0 0 10px; }
+.tx-anim-stage { position: relative; border-radius: 12px; overflow: hidden; background: linear-gradient(#fbfaf8, #efece6); aspect-ratio: 4 / 3; touch-action: pan-y; }
+html[data-theme="dark"] .tx-anim-stage { background: linear-gradient(#f1eee8, #e3dfd7); }
+.tx-anim-canvas { position: absolute; inset: 0; display: block; width: 100% !important; height: 100% !important; cursor: grab; }
+.tx-anim-cue { position: absolute; left: 8px; top: 8px; max-width: 58%; font-size: 11px; font-weight: 600; color: #5d5a54; background: rgba(255,255,255,.92); padding: 3px 9px; border-radius: 100px; border: 1px solid #e6e2da; z-index: 2; }
+.tx-anim-views { position: absolute; right: 8px; top: 7px; display: flex; gap: 4px; z-index: 2; }
+.tx-anim-views button { font: inherit; font-size: 10.5px; font-weight: 600; border: 1px solid #e6e2da; background: rgba(255,255,255,.92); color: #5d5a54; border-radius: 100px; padding: 3px 8px; cursor: pointer; }
+.tx-anim-views button.on { background: #2b2a28; color: #fff; border-color: #2b2a28; }
+.tx-anim-play, .tx-anim-msg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.tx-anim-play { border: none; background: #2b2a28; color: #fff; font: inherit; font-size: 14px; font-weight: 600; padding: 10px 18px; border-radius: 100px; cursor: pointer; }
+.tx-anim-msg { font-size: 12px; color: #5d5a54; text-align: center; width: 80%; }
+.tx-anim-legend { display: flex; gap: 12px; font-size: 11px; color: var(--text3); margin: 8px 2px 2px; flex-wrap: wrap; }
+.tx-anim-legend i { display: inline-block; width: 14px; height: 0; border-top: 2px dashed #2f6fdd; vertical-align: middle; margin-right: 4px; }
+.tx-anim-legend s { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #e0763a; vertical-align: middle; margin-right: 4px; }
+ol.tx-anim-tips { margin: 4px 0 8px; padding: 0; list-style: none; }
+ol.tx-anim-tips li { display: flex; gap: 8px; font-size: 13px; line-height: 1.4; padding: 5px 0; border-top: 0.5px solid var(--border); color: var(--text2); }
+ol.tx-anim-tips li b { color: var(--text); font-weight: 600; }
+ol.tx-anim-tips li span.n { flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; background: #2f6fdd; color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
 .tx-summary { font-size: 12.5px; color: var(--text2); margin-bottom: 12px; }
 .tx-sec { display: flex; align-items: center; gap: 12px; margin: 22px 0 10px; padding: 12px 14px; border-radius: var(--rad-lg); }
 .tx-sec.warm { background: var(--accent-bg); }
@@ -2219,7 +2237,7 @@ html[data-theme="dark"] .tx-sec.stretch { background: #2e2638; }
     </div>
 
     <div class="settings-version">
-      <div class="settings-version-num" id="settings-version-num">Lumio v5.95</div>
+      <div class="settings-version-num" id="settings-version-num">Lumio v5.96</div>
       <div class="settings-version-time" id="settings-version-time">03 Sep 2026 3:53 PM AEST</div>
       <button id="settings-update-btn" onclick="checkForUpdateManual()" style="margin-top:10px;font-size:12px;color:var(--text3);border:0.5px solid var(--border);background:var(--surface2);border-radius:100px;padding:5px 14px;cursor:pointer;font-family:inherit;transition:all 0.15s">
         Check for update
@@ -2234,9 +2252,9 @@ html[data-theme="dark"] .tx-sec.stretch { background: #2e2638; }
 const SUPABASE_URL = 'https://ioholexvctxandkzcjbu.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlvaG9sZXh2Y3R4YW5ka3pjamJ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYyNDEyMDYsImV4cCI6MjA5MTgxNzIwNn0.9aXQQRJ5RVnTFxyyPGj9obEWWPGJppb9k_AXN31mrz8';
 const TABLE = 'lumio_data';
-const BUILD = 'v5.95 · 22 Dec 2026 7:13 PM AEDT';
-const BUILD_VERSION = 'v5.95';
-const BUILD_DISPLAY = '22 Dec 2026 7:13 PM AEDT';
+const BUILD = 'v5.96 · 24 Dec 2026 11:31 AM AEDT';
+const BUILD_VERSION = 'v5.96';
+const BUILD_DISPLAY = '24 Dec 2026 11:31 AM AEDT';
 
 const PROXIES = [
   u => `https://corsproxy.io/?${encodeURIComponent(u)}`,
@@ -3219,6 +3237,7 @@ function renderTrain() {
   ensureTrain();
   const tabs = `<div class="food-tabs"><button class="food-tab-btn ${_trainTab === 'workout' ? 'active' : ''}" onclick="trainSetTab('workout')">Workout</button><button class="food-tab-btn ${_trainTab === 'progress' ? 'active' : ''}" onclick="trainSetTab('progress')">Progress</button></div>`;
   el.innerHTML = tabs + (_trainTab === 'progress' ? trainProgressHTML() : trainWorkoutHTML());
+  if (_animOn) animAttach();
   trainEnsureTicker();
 }
 
@@ -3320,7 +3339,7 @@ function trainCheckRowHTML(kind, item, day, mode) {
     <button class="tx-tick ${done ? 'on' : ''}" onclick="trainToggleCheck('${kind}','${item.id}')" title="Done">✓</button>
     <div style="flex:1;min-width:0">
       <div class="tx-name" style="cursor:pointer" onclick="trainToggleHow('${item.id}')">${item.name} <span class="tx-dose">${item.dose}</span></div>
-      <div class="tx-how" style="display:${open ? 'block' : 'none'};margin:8px 0 0">${how}<ul>${item.cues.map(x => `<li>${x}</li>`).join('')}</ul>${video}</div>
+      <div class="tx-how" style="display:${open ? 'block' : 'none'};margin:8px 0 0">${how}${ANIM_SPECS[item.id] ? animStageHTML(item.id, mode) : `<ul>${item.cues.map(x => `<li>${x}</li>`).join('')}</ul>`}${video}</div>
     </div>
     <div class="tx-chev ${open ? 'open' : ''}" onclick="trainToggleHow('${item.id}')">▾</div>
   </div>`;
@@ -3364,8 +3383,10 @@ function trainExerciseHTML(planId, tag, c) {
   }).join('');
   const open = !!_trainOpen[exId];
   const video = trainVideoHTML(exId + ':' + variant, v.name, v.name + ' exercise proper form', 'tx-vid-' + exId, `trainPinVideo('${exId}','${variant}')`);
+  const anim = animStageHTML(exId, variant);
   const how = `<div class="tx-how" style="display:${open ? 'block' : 'none'}">
-      <div class="tx-how-h">Form cues</div><ul>${v.cues.map(x => `<li>${x}</li>`).join('')}</ul>
+      ${anim}
+      ${anim && variant === 'gym' ? '' : `<div class="tx-how-h">${anim ? 'Bands version cues' : 'Form cues'}</div><ul>${v.cues.map(x => `<li>${x}</li>`).join('')}</ul>`}
       <div class="tx-how-h">Common mistakes</div><ul class="bad">${v.mistakes.map(x => `<li>${x}</li>`).join('')}</ul>
       ${video}
     </div>`;
@@ -3618,6 +3639,7 @@ function trainRerenderCard(exId) {
   const el = document.getElementById('tx-' + exId);
   if (!el) { renderTrain(); return; }
   el.outerHTML = trainExerciseHTML(el.dataset.plan || exId, el.dataset.tag || '', trainCtx());
+  animAttach();
 }
 function trainPickSession(k) {
   const dk = trainTodayDk();
@@ -3679,7 +3701,7 @@ function trainToggleCheck(kind, id) {
   const list = kind === 'warm' ? TRAIN_WARMUP : TRAIN_STRETCH;
   const item = list.find(x => x.id === id);
   const el = document.getElementById('tx-' + id);
-  if (item && el) el.outerHTML = trainCheckRowHTML(kind, item, day, day.mode);
+  if (item && el) { el.outerHTML = trainCheckRowHTML(kind, item, day, day.mode); animAttach(); }
   else renderTrain();
 }
 function trainSetPain(exId, area, n) {
@@ -3700,6 +3722,8 @@ function trainToggleHow(id) {
   const chev = card.querySelector('.tx-chev');
   if (how) how.style.display = _trainOpen[id] ? 'block' : 'none';
   if (chev) chev.classList.toggle('open', !!_trainOpen[id]);
+  if (_trainOpen[id] && ANIM_SPECS[id]) animOpen(id);
+  else if (!_trainOpen[id] && _animOn && _animOn.id === id) animStop();
 }
 function trainPinVideo(exId, variant) {
   const input = document.getElementById('tx-vid-' + exId);
@@ -3944,6 +3968,838 @@ function macroBarHTML(label, val, target, color) {
     <div class="macro-val">${Math.round(val)}<span> / ${target}g</span></div></div>`;
 }
 
+// ══ 3D exercise animations: engine ═══════════════════════════════════════
+// An original posable figure drawn with three.js (MIT), loaded only when an
+// exercise card opens. One renderer; its canvas moves into whichever card is
+// open. Poses use absolute angles: 0 = down, 90 = forward, 180 = up,
+// -90 = back; "…Out" tilts a limb out to its own side. Far-side limbs take
+// f_-prefixed values (f_thigh, f_ua…), else they mirror the near side.
+const ANIM_THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+const ANIM_PTS = ['pelvis', 'neck', 'head', 'midBack', 'hipN', 'kneeN', 'ankleN', 'toeN', 'hipF', 'kneeF', 'ankleF', 'toeF', 'shN', 'elN', 'handN', 'shF', 'elF', 'handF', 'hands', 'spineN'];
+const ANIM_TAGS = ['quads', 'hamstrings', 'glutes', 'calves', 'core', 'back', 'chest', 'shoulders', 'biceps', 'triceps'];
+function animEase(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+function animTotalMs(spec) { return spec.frames.reduce((n, f) => n + f.move + f.hold, 0); }
+// Which frame (and whether it has settled) the clock is in, plus the blended pose.
+function animTimeline(spec, t) {
+  const total = animTotalMs(spec);
+  t = ((t + spec.frames[0].move) % total + total) % total;
+  for (let i = 0; i < spec.frames.length; i++) {
+    const f = spec.frames[i], prev = spec.frames[(i - 1 + spec.frames.length) % spec.frames.length];
+    if (t < f.move) {
+      const k = animEase(t / f.move), o = {};
+      new Set([...Object.keys(prev.pose), ...Object.keys(f.pose)]).forEach(x => {
+        const a = prev.pose[x] ?? f.pose[x] ?? 0, b = f.pose[x] ?? prev.pose[x] ?? 0; o[x] = a + (b - a) * k;
+      });
+      return { pose: o, cue: f.cue, i, settled: false };
+    }
+    t -= f.move;
+    if (t < f.hold) return { pose: f.pose, cue: f.cue, i, settled: true };
+    t -= f.hold;
+  }
+  return { pose: spec.frames[0].pose, cue: spec.frames[0].cue, i: 0, settled: true };
+}
+// Middle of the hold on a given frame: used for still previews and checks.
+function animKeyTime(spec, i) {
+  let t = -spec.frames[0].move;
+  for (let k = 0; k < i; k++) t += spec.frames[k].move + spec.frames[k].hold;
+  return t + spec.frames[i].move + spec.frames[i].hold / 2;
+}
+function animFmt(f, d) { return f === 'b' ? `${180 - d}° bend` : f === 'l' ? `${d}° lean` : f === 'i' ? `${180 - d}°` : `${d}°`; }
+
+function animMakeEngine(THREE) {
+  const L = { trunk: 52, neck: 9, thigh: 44, shin: 43, foot: 20, ua: 29, fa: 26, hipW: 9.5, shW: 18, ankleH: 7 };
+  const SKIN = 0xd8cfc2, SHORTS = 0x3d4350, SHIRT = 0x5b6b7c, HL = 0xe0763a, DARK = 0x2f2d2a, BLUE = 0x2f6fdd, BAND = 0x2e9e5b;
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const DOWN = V(0, -1, 0);
+  const rad = d => d * Math.PI / 180;
+  const dirW = (a, out = 0, side = 1) => V(Math.cos(rad(out)) * Math.sin(rad(a)), -Math.cos(rad(out)) * Math.cos(rad(a)), side * Math.sin(rad(out))).normalize();
+  const qFrom = d => new THREE.Quaternion().setFromUnitVectors(DOWN, d);
+  const mat = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.62, metalness: 0.02 });
+  const flat = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85 });
+  function shell(len, prof, half, sx = 1, sz = 1) {
+    const pts = [];
+    for (let i = 0; i <= 20; i++) {
+      const t = i / 20; let r = prof[0][1];
+      for (let k = 1; k < prof.length; k++) { if (t <= prof[k][0]) { const [t0, r0] = prof[k - 1], [t1, r1] = prof[k]; r = r0 + (r1 - r0) * ((t - t0) / (t1 - t0)); break; } r = prof[k][1]; }
+      pts.push(new THREE.Vector2(Math.max(0.01, r), -t * len));
+    }
+    pts[0].x *= 0.7; pts[pts.length - 1].x *= 0.75;
+    const g = new THREE.LatheGeometry(pts, 24, half === 'back' ? Math.PI : 0, half ? Math.PI : Math.PI * 2);
+    g.scale(sx, 1, sz); g.computeVertexNormals(); return g;
+  }
+  function mesh(geo, color, parent, pos) { const m = new THREE.Mesh(geo, mat(color)); m.castShadow = true; if (pos) m.position.copy(pos); parent.add(m); return m; }
+  const ball = (r, sx = 1, sy = 1, sz = 1) => { const g = new THREE.SphereGeometry(r, 24, 16); g.scale(sx, sy, sz); return g; };
+
+  function buildFigure() {
+    const parts = {}; const tag = (k, m) => (parts[k] = parts[k] || []).push(m);
+    const wrap = new THREE.Group(), root = new THREE.Group(); wrap.add(root);
+    mesh(ball(13, 0.78, 0.62, 1.05), SHORTS, root);
+    tag('glutes', mesh(ball(7.6), SHORTS, root, V(-5.5, -2, 5.5)));
+    tag('glutes', mesh(ball(7.6), SHORTS, root, V(-5.5, -2, -5.5)));
+    const torso = new THREE.Group(); root.add(torso);
+    const tProf = [[0, 11.5], [0.25, 11], [0.55, 13.5], [0.8, 15.5], [0.93, 14], [1, 7]];
+    const tF = new THREE.Mesh(shell(L.trunk, tProf, 'front', 0.62, 1.12).rotateX(Math.PI), mat(SHIRT)); tF.castShadow = true; torso.add(tF);
+    const tB = new THREE.Mesh(shell(L.trunk, tProf, 'back', 0.62, 1.12).rotateX(Math.PI), mat(SHIRT)); tB.castShadow = true; torso.add(tB);
+    tag('core', tF); tag('back', tB);
+    tag('chest', mesh(ball(6.5, 0.55, 0.75, 1), SHIRT, torso, V(7.2, L.trunk * 0.76, 6)));
+    tag('chest', mesh(ball(6.5, 0.55, 0.75, 1), SHIRT, torso, V(7.2, L.trunk * 0.76, -6)));
+    const neck = new THREE.Group(); neck.position.set(0, L.trunk * 0.97, 0); torso.add(neck);
+    mesh(new THREE.CylinderGeometry(4.4, 5, L.neck, 16).translate(0, L.neck / 2, 0), SKIN, neck);
+    const head = new THREE.Group(); head.position.set(1.5, L.neck + 9, 0); neck.add(head);
+    mesh(ball(10.5, 1.0, 1.12, 0.92), SKIN, head);
+    mesh(ball(3.2, 0.7, 1, 1), SKIN, head, V(9.5, -1, 0));
+    mesh(ball(10.8, 1.0, 0.55, 0.95), DARK, head, V(-1.5, 5.5, 0));
+    function arm(side) {
+      const sh = new THREE.Group(); sh.position.set(0, L.trunk * 0.9, side * L.shW); torso.add(sh);
+      tag('shoulders', mesh(ball(7.2, 1.05, 1.05, 0.95), SKIN, sh, V(0, -1.5, side * 0.6)));
+      const ua = new THREE.Group(); sh.add(ua);
+      const bi = new THREE.Mesh(shell(L.ua, [[0, 5.4], [0.45, 5.9], [1, 4.0]], 'front'), mat(SKIN)); bi.castShadow = true; ua.add(bi); tag('biceps', bi);
+      const tri = new THREE.Mesh(shell(L.ua, [[0, 5.4], [0.35, 6.1], [1, 4.0]], 'back'), mat(SKIN)); tri.castShadow = true; ua.add(tri); tag('triceps', tri);
+      const el = new THREE.Group(); el.position.set(0, -L.ua, 0); ua.add(el); mesh(ball(4.0), SKIN, el);
+      const fa = new THREE.Group(); el.add(fa);
+      mesh(shell(L.fa, [[0, 4.3], [0.28, 4.7], [1, 2.9]], null, 1, 1.1), SKIN, fa);
+      const hand = new THREE.Group(); hand.position.set(0, -L.fa - 3.2, 0); fa.add(hand);
+      mesh(ball(3.4, 0.85, 1.55, 1.05), SKIN, hand);
+      return { sh, ua, el, fa, hand };
+    }
+    function leg(side) {
+      const hip = new THREE.Group(); hip.position.set(0, -3, side * L.hipW); root.add(hip);
+      const q = new THREE.Mesh(shell(L.thigh, [[0, 9.4], [0.3, 9.9], [0.75, 7.6], [1, 5.9]], 'front'), mat(SKIN)); q.castShadow = true; hip.add(q); tag('quads', q);
+      const h = new THREE.Mesh(shell(L.thigh, [[0, 9.4], [0.4, 9.3], [0.8, 7.0], [1, 5.9]], 'back'), mat(SKIN)); h.castShadow = true; hip.add(h); tag('hamstrings', h);
+      mesh(shell(L.thigh * 0.4, [[0, 10.4], [1, 10.6]], null), SHORTS, hip);
+      const knee = new THREE.Group(); knee.position.set(0, -L.thigh, 0); hip.add(knee); mesh(ball(6.0, 1.05, 1, 1), SKIN, knee);
+      const shin = new THREE.Group(); knee.add(shin);
+      mesh(shell(L.shin, [[0, 5.6], [0.3, 5.4], [1, 3.6]], 'front'), SKIN, shin);
+      const c = new THREE.Mesh(shell(L.shin, [[0, 5.6], [0.28, 7.2], [0.7, 4.4], [1, 3.6]], 'back'), mat(SKIN)); c.castShadow = true; shin.add(c); tag('calves', c);
+      const ankle = new THREE.Group(); ankle.position.set(0, -L.shin, 0); shin.add(ankle);
+      const foot = new THREE.Group(); ankle.add(foot);
+      mesh(ball(5.2, 1.05, 2.15, 1.1), 0xf3f1ec, foot, V(0.6, -7.5, 0));
+      mesh(ball(5.3, 0.45, 2.2, 1.12), 0x9c958b, foot, V(-2.4, -7.6, 0));
+      const toe = new THREE.Group(); toe.position.set(0, -L.foot + 2, 0); foot.add(toe);
+      return { hip, knee, shin, ankle, foot, toe };
+    }
+    return { wrap, root, torso, neck, head, armN: arm(1), armF: arm(-1), legN: leg(1), legF: leg(-1), parts };
+  }
+
+  function applyPose(F, P, spec) {
+    const p = Object.assign({ foot: 90, head: P.trunk }, P);
+    const g = (k, far) => far ? (p['f_' + k] ?? p[k]) : p[k];
+    const legDirs = far => { const s = far ? -1 : 1; return { th: dirW(g('thigh', far), g('thighOut', far) || 0, s), sh: dirW(g('shin', far), g('shinOut', far) || 0, s), ft: dirW(g('foot', far), g('footOut', far) || 0, s) }; };
+    const N = legDirs(false), Fd = legDirs(true);
+    const a = spec.anchor;
+    let hip;
+    if (a.type === 'ankle') {
+      const D = a.leg === 'F' ? Fd : N;
+      hip = V(a.x, L.ankleH + (a.y || 0), 0).sub(D.sh.clone().multiplyScalar(L.shin)).sub(D.th.clone().multiplyScalar(L.thigh));
+      hip.y += 3; hip.z = 0;
+    } else hip = V(a.x, a.y, 0);
+    if (p.dx) hip.x += p.dx; if (p.dy) hip.y += p.dy;
+    F.root.position.copy(hip);
+    const tr = p.trunk - 180;
+    F.torso.rotation.set(0, 0, rad(tr));
+    F.neck.rotation.set(-rad(p.headSide || 0), 0, rad(p.head - p.trunk));
+    const torsoQ = new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), rad(tr));
+    const setArm = (A, far) => {
+      const s = far ? -1 : 1;
+      const qU = qFrom(dirW(g('ua', far), g('uaOut', far) ?? 6, s)), qF = qFrom(dirW(g('fa', far), g('faOut', far) || 0, s));
+      A.ua.quaternion.copy(torsoQ.clone().invert().multiply(qU));
+      A.fa.quaternion.copy(qU.clone().invert().multiply(qF));
+    };
+    setArm(F.armN, false); setArm(F.armF, true);
+    const setLeg = (G, D) => { const qT = qFrom(D.th), qS = qFrom(D.sh), qFt = qFrom(D.ft); G.hip.quaternion.copy(qT); G.shin.quaternion.copy(qT.clone().invert().multiply(qS)); G.foot.quaternion.copy(qS.clone().invert().multiply(qFt)); };
+    setLeg(F.legN, N); setLeg(F.legF, Fd);
+    F.wrap.updateMatrixWorld(true);
+  }
+  function points(F) {
+    const w = o => o.getWorldPosition(V(0, 0, 0));
+    const P = {
+      pelvis: w(F.root), neck: w(F.neck), head: w(F.head),
+      hipN: w(F.legN.hip), kneeN: w(F.legN.knee), ankleN: w(F.legN.ankle), toeN: w(F.legN.toe),
+      hipF: w(F.legF.hip), kneeF: w(F.legF.knee), ankleF: w(F.legF.ankle), toeF: w(F.legF.toe),
+      shN: w(F.armN.sh), elN: w(F.armN.el), handN: w(F.armN.hand),
+      shF: w(F.armF.sh), elF: w(F.armF.el), handF: w(F.armF.hand),
+    };
+    P.hands = P.handN.clone().add(P.handF).multiplyScalar(0.5);
+    P.midBack = P.pelvis.clone().add(P.neck).multiplyScalar(0.5);
+    P.spineN = P.shN.clone().add(P.pelvis.clone().sub(P.neck));
+    return P;
+  }
+
+  // ── overlays ──
+  function textSprite(text, round) {
+    const size = 30, c = document.createElement('canvas'), x = c.getContext('2d');
+    x.font = `700 ${size}px -apple-system, system-ui, sans-serif`;
+    const h = Math.round(size * 1.5), w = round ? h : Math.ceil(x.measureText(text).width) + size;
+    c.width = w; c.height = h;
+    x.font = `700 ${size}px -apple-system, system-ui, sans-serif`;
+    x.fillStyle = '#2f6fdd'; x.beginPath(); if (x.roundRect) x.roundRect(0, 0, w, h, h / 2); else x.rect(0, 0, w, h); x.fill();
+    x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, w / 2, h / 2 + 1);
+    const tex = new THREE.CanvasTexture(c);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
+    sp.renderOrder = 10; sp.scale.set(w / h * 12, 12, 1); sp.userData.tex = tex;
+    return sp;
+  }
+  function lineObj(pts, dashed, color = BLUE) {
+    const geo = new THREE.BufferGeometry().setFromPoints(pts);
+    const m = dashed ? new THREE.LineDashedMaterial({ color, dashSize: 3, gapSize: 2.2, depthTest: false, transparent: true, opacity: 0.95 })
+                     : new THREE.LineBasicMaterial({ color, depthTest: false, transparent: true });
+    const l = new THREE.Line(geo, m); if (dashed) l.computeLineDistances(); l.renderOrder = 9; return l;
+  }
+  function arc(O, A, B, r) {
+    const u = A.clone().sub(O).normalize(), v = B.clone().sub(O).normalize();
+    const deg = Math.round(THREE.MathUtils.radToDeg(u.angleTo(v)));
+    const q = new THREE.Quaternion().setFromUnitVectors(u, v), pts = [];
+    for (let i = 0; i <= 16; i++) pts.push(O.clone().add(u.clone().applyQuaternion(new THREE.Quaternion().slerp(q, i / 16)).multiplyScalar(r)));
+    const g = new THREE.Group();
+    g.add(lineObj(pts, false), lineObj([O, O.clone().add(u.clone().multiplyScalar(r * 1.9))], true), lineObj([O, O.clone().add(v.clone().multiplyScalar(r * 1.9))], true));
+    return { g, deg, at: O.clone().add(u.clone().add(v).normalize().multiplyScalar(r + 10)) };
+  }
+  // ── equipment ──
+  const iron = () => new THREE.MeshStandardMaterial({ color: 0x2e2e30, roughness: 0.4, metalness: 0.5 });
+  function dumbbell(axis) {
+    const g = new THREE.Group(), m = iron();
+    const parts = [new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.3, 14, 10), m)];
+    const p1 = new THREE.Mesh(new THREE.CylinderGeometry(5.5, 5.5, 4, 20), m); p1.position.y = 8; const p2 = p1.clone(); p2.position.y = -8;
+    parts.push(p1, p2); parts.forEach(x => { x.castShadow = true; g.add(x); });
+    if (axis === 'x') g.rotation.z = Math.PI / 2; else if (axis === 'z') g.rotation.x = Math.PI / 2;
+    return g;
+  }
+  function box(w, h, d, color) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), flat(color)); m.castShadow = true; m.receiveShadow = true; return m; }
+  // Static scenery (bench, box, wall…) and props that follow the hands or feet.
+  function buildProps(spec, S, F) {
+    const ups = [];
+    const at = (k, P) => P[k] || P.hands;
+    const P0 = (() => { applyPose(F, animTimeline(spec, animKeyTime(spec, 0)).pose, spec); return points(F); })();
+    const P1 = (() => { applyPose(F, animTimeline(spec, animKeyTime(spec, Math.min(1, spec.frames.length - 1))).pose, spec); return points(F); })();
+    (spec.props || []).forEach(pr => {
+      const t = pr.t;
+      if (t === 'bench') { if (pr.under) { const P = pr.frame === 1 ? P1 : P0; pr.y = Math.round(P[pr.under].y - 13); pr.x = Math.round(P[pr.under].x - (pr.len || 110) / 2 + 10); } const top = box(pr.len || 110, 8, 30, 0x55504a); top.position.set(pr.x, pr.y, 0); if (pr.tilt) top.rotation.z = rad(pr.tilt); S.add(top); if (!pr.noLegs) { [-1, 1].forEach(s => { const leg = box(6, pr.y - 4, 24, 0x9a9389); leg.position.set(pr.x + s * ((pr.len || 110) / 2 - 12), (pr.y - 4) / 2, 0); S.add(leg); }); } }
+      else if (t === 'box') { const b = box(pr.w || 34, pr.h, pr.d || 40, 0xcfc6b6); b.position.set(pr.x, pr.h / 2, pr.z || 0); S.add(b); }
+      else if (t === 'wall') { const w = box(4, 200, 160, 0xe6e1d8); w.position.set(pr.x, 100, pr.z || 0); S.add(w); }
+      else if (t === 'door') { [-1, 1].forEach(s => { const post = box(8, 200, 8, 0xc9bfae); post.position.set(pr.x, 100, s * 44); S.add(post); }); const lin = box(8, 8, 96, 0xc9bfae); lin.position.set(pr.x, 200, 0); S.add(lin); }
+      else if (t === 'mat') { const m = box(pr.len || 190, 1.5, 70, 0x9fb7a5); m.position.set(pr.x || 0, 0.8, 0); m.castShadow = false; S.add(m); }
+      else if (t === 'seat') { const s = box(pr.w || 40, 8, 36, 0x55504a); s.position.set(pr.x, pr.y, 0); S.add(s); const post = box(6, pr.y - 4, 6, 0x9a9389); post.position.set(pr.x, (pr.y - 4) / 2, 0); S.add(post); }
+      else if (t === 'pad') { // pad lying along the trunk line on a given frame, in front of (or behind) the body
+        const P = pr.frame === 1 ? P1 : P0, a = P.pelvis, b = P.neck, mid = a.clone().add(b).multiplyScalar(0.5), d = b.clone().sub(a).normalize();
+        const n = V(d.y, -d.x, 0).multiplyScalar(pr.side || 1);
+        const pad = box(a.distanceTo(b) + 16, 7, 30, 0x55504a); pad.position.copy(mid.add(n.multiplyScalar(pr.off || 16))); pad.rotation.z = Math.atan2(d.y, d.x); S.add(pad);
+        if (pr.post) { const post = box(6, pad.position.y, 6, 0x9a9389); post.position.set(pad.position.x, pad.position.y / 2, 0); S.add(post); }
+      }
+      else if (t === 'pulley') { const p = box(8, 12, 8, 0x77736b); p.position.set(...pr.at); S.add(p); const col = box(6, Math.max(pr.at[1], 30) + 20, 6, 0xa8a298); col.position.set(pr.at[0] + (pr.at[0] > 0 ? 8 : -8), (Math.max(pr.at[1], 30) + 20) / 2, pr.at[2] || 0); S.add(col); }
+      else if (t === 'bar') { const P = pr.frame === 1 ? P1 : P0, h = at(pr.hand || 'hands', P); const b = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, 120, 10), iron()); b.rotation.x = Math.PI / 2; b.position.set(h.x, h.y, 0); b.castShadow = true; S.add(b); [-1, 1].forEach(s => { const u = box(5, h.y, 5, 0x9a9389); u.position.set(h.x, h.y / 2, s * 58); S.add(u); }); }
+      else if (t === 'db') {
+        const which = pr.hand || 'both', axis = pr.axis || 'x';
+        const list = which === 'both' ? ['handN', 'handF'] : [which];
+        const ds = list.map(() => { const d = dumbbell(axis); S.add(d); return d; });
+        ups.push(P => ds.forEach((d, i) => d.position.copy(at(list[i], P)).add(V(...(pr.off || [0, 0, 0])))));
+      }
+      else if (t === 'cable' || t === 'band') {
+        const color = t === 'band' ? BAND : 0x4a4844, from = V(...(pr.from || [0, 0, 0])), hand = pr.hand || 'handN';
+        const geo = new THREE.BufferGeometry().setFromPoints([from, from.clone()]);
+        const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color })); S.add(line);
+        const grip = t === 'cable' ? (() => { const h = box(3, 3, 12, 0x2e2e30); S.add(h); return h; })() : null;
+        ups.push(P => { const h = pr.toPoint ? P[pr.toPoint] : at(hand, P); geo.setFromPoints([pr.fromPoint ? P[pr.fromPoint] : from, h]); if (grip) grip.position.copy(h); });
+      }
+      else if (t === 'trap') {
+        const frame = new THREE.Group(); const m = iron();
+        const mk = (w, d) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, 2.4, d), m); b.castShadow = true; return b; };
+        const side1 = mk(60, 3), side2 = mk(60, 3), endA = mk(3, 50), endB = mk(3, 50);
+        side1.position.z = 25; side2.position.z = -25; endA.position.x = -30; endB.position.x = 30; frame.add(side1, side2, endA, endB);
+        const pm = new THREE.MeshStandardMaterial({ color: 0x2e2e30, roughness: 0.5, transparent: true, opacity: 0.28, depthWrite: false });
+        [-1, 1].forEach(s => { const plate = new THREE.Mesh(new THREE.CylinderGeometry(22, 22, 4, 26), pm); plate.rotation.x = Math.PI / 2; plate.position.set(0, 0, s * 40); frame.add(plate); });
+        S.add(frame);
+        ups.push(P => frame.position.set(P.hands.x, P.hands.y, 0));
+      }
+      else if (t === 'landmine') {
+        const pivot = V(...pr.pivot), m = iron();
+        const bar = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, 1, 10), m); bar.castShadow = true; S.add(bar);
+        const plate = new THREE.Mesh(new THREE.CylinderGeometry(11, 11, 3, 24), m); plate.castShadow = true; S.add(plate);
+        ups.push(P => { const h = at(pr.hand || 'handN', P), d = h.clone().sub(pivot), len = d.length() + 10; bar.scale.y = len; bar.position.copy(pivot.clone().add(d.clone().normalize().multiplyScalar(len / 2))); bar.quaternion.setFromUnitVectors(V(0, 1, 0), d.clone().normalize()); plate.position.copy(h.clone().add(d.clone().normalize().multiplyScalar(-14))); plate.quaternion.copy(bar.quaternion); });
+      }
+      else if (t === 'plate') { // leg-press sled under the feet, tilted to the push direction
+        const pl = box(6, 46, 60, 0x55504a); S.add(pl);
+        ups.push(P => { const c = P.ankleN.clone().add(P.ankleF).multiplyScalar(0.5); pl.position.set(c.x + 8, c.y + 4, 0); pl.rotation.z = rad(pr.tilt || -45); });
+      }
+      else if (t === 'roller') { const r = new THREE.Mesh(new THREE.CylinderGeometry(4.5, 4.5, 40, 16), flat(0x55504a)); r.rotation.x = Math.PI / 2; r.castShadow = true; S.add(r); ups.push(P => r.position.copy(P.ankleN.clone().add(P.ankleF).multiplyScalar(0.5)).add(V(...(pr.off || [0, 6, 0])))); }
+      else if (t === 'hipdb') { const d = dumbbell('z'); S.add(d); ups.push(P => d.position.copy(P.pelvis).add(V(4, 12, 0))); }
+    });
+    return ups;
+  }
+
+  function makeStage(spec) {
+    const S = new THREE.Scene();
+    S.add(new THREE.HemisphereLight(0xffffff, 0xb8afa2, 1.25));
+    const sun = new THREE.DirectionalLight(0xffffff, 1.9); sun.position.set(60, 170, 120); sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -150, right: 150, top: 150, bottom: -60 }); sun.shadow.radius = 4; S.add(sun);
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(160, 48), new THREE.ShadowMaterial({ opacity: 0.18 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; S.add(floor);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(80, 81, 64), new THREE.MeshBasicMaterial({ color: 0xdad4ca })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.1; S.add(ring);
+    const F = buildFigure(); S.add(F.wrap);
+    if (spec.lie === 'side') { F.wrap.setRotationFromMatrix(new THREE.Matrix4().set(0, 0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1)); F.wrap.position.set(-(spec.anchor.y || 97), 13, 0); }
+    (spec.works || []).forEach(k => (F.parts[k] || []).forEach(m => m.material.color.setHex(HL)));
+    const ups = buildProps(spec, S, F);
+    if (spec.path) {
+      const total = animTotalMs(spec), trace = [];
+      for (let k = 0; k <= 64; k++) { applyPose(F, animTimeline(spec, total * k / 64).pose, spec); trace.push(points(F)[spec.path].clone()); }
+      S.add(lineObj(trace, true));
+    }
+    const markers = (spec.tips || []).map((t, k) => { const sp = textSprite(String(k + 1), true); sp.scale.set(11, 11, 1); S.add(sp); return sp; });
+    const overlay = new THREE.Group(); S.add(overlay);
+    return { S, F, spec, ups, markers, overlay };
+  }
+  function clearOverlay(st) {
+    st.overlay.children.slice().forEach(o => { st.overlay.remove(o); o.traverse(x => { if (x.geometry) x.geometry.dispose(); if (x.material) { if (x.material.map) x.material.map.dispose(); x.material.dispose(); } }); });
+  }
+  // Pose the stage for time ms; returns the cue text.
+  function frame(st, ms) {
+    const spec = st.spec, tl = animTimeline(spec, ms);
+    applyPose(st.F, tl.pose, spec);
+    const P = points(st.F);
+    st.ups.forEach(u => u(P));
+    clearOverlay(st);
+    (spec.angles || []).forEach(a => {
+      if (a.frame != null && !(tl.i === a.frame && tl.settled)) return;
+      const O = P[a.at], ref = d => d === 'up' ? O.clone().add(V(0, 30, 0)) : d === 'fwd' ? O.clone().add(V(30, 0, 0)) : d === 'down' ? O.clone().add(V(0, -30, 0)) : P[d];
+      const r = arc(O, ref(a.a), ref(a.b), a.r || 11);
+      st.overlay.add(r.g);
+      const lab = textSprite(animFmt(a.f, r.deg) + (a.lbl ? ' ' + a.lbl : '')); lab.position.copy(r.at); st.overlay.add(lab);
+    });
+    (spec.lines || []).forEach(ln => {
+      if (ln.frame != null && !(tl.i === ln.frame && tl.settled)) return;
+      const a = P[ln.from], b = P[ln.to];
+      st.overlay.add(lineObj([a.clone().add(a.clone().sub(b).multiplyScalar(0.2)), b.clone().add(b.clone().sub(a).multiplyScalar(0.2))], true));
+    });
+    (spec.tips || []).forEach((t, k) => st.markers[k].position.copy(P[t.at]).add(V(...(t.off || [0, 0, 0]))).add(V(0, 0, 14)));
+    return tl.cue;
+  }
+  function viewYaw(spec, v) { const y = (spec.views || {})[v]; return typeof y === 'number' ? y : 25; }
+  function placeCamera(cam, spec, view, yaw) {
+    const fr = Object.assign({ x: -6, y: 90, dist: 380, up: 115 }, spec.cam || {});
+    if (view === 'top' && yaw == null) { cam.position.set(fr.x + 6, fr.y + 300, 95); cam.lookAt(fr.x - 4, fr.y, 8); return; }
+    const a = rad(yaw ?? viewYaw(spec, view));
+    cam.position.set(fr.x + Math.sin(a) * fr.dist, fr.up, Math.cos(a) * fr.dist); cam.lookAt(fr.x, fr.y, 0);
+  }
+  function dispose(st) { st.S.traverse(x => { if (x.geometry) x.geometry.dispose(); if (x.material) { (Array.isArray(x.material) ? x.material : [x.material]).forEach(m => { if (m.map) m.map.dispose(); m.dispose(); }); } }); }
+  return { makeStage, frame, placeCamera, dispose, L };
+}
+
+// ══ 3D exercise animations: one spec per exercise, warm-up and stretch ════
+// frames: poses with a cue, move-in time and hold (ms). angles/lines show on
+// the settled frame named. path: the point traced over a rep. tips: numbered
+// markers on the body, matching the numbered list in the card.
+const _ST = { trunk: 178, thigh: 0, shin: 0, thighOut: 4, shinOut: 3, footOut: 10, ua: 4, fa: 4, uaOut: 8 };  // standing tall
+const _KNEEL = { thigh: 88, shin: 0, f_thigh: 0, f_shin: -90, f_foot: -90, trunk: 179, thighOut: 6, f_thighOut: 4 };  // half-kneeling, near foot forward
+const _SV = { side: 0, angle: 32, front: 88 };
+const ANIM_SPECS = {
+  // ── legs: knee-dominant ──
+  'goblet-squat': { works: ['quads', 'glutes'], anchor: { type: 'ankle', x: 0 }, views: _SV, view: 'angle', path: 'pelvis',
+    props: [{ t: 'box', x: -40, h: 42 }, { t: 'db', hand: 'hands', axis: 'y', off: [3, 1, 0] }],
+    frames: [
+      { cue: 'Stand tall, brace', pose: { ..._ST, thighOut: 6, footOut: 16, ua: 14, fa: 150, uaOut: 10, faOut: -10 }, move: 900, hold: 500 },
+      { cue: 'Sit back to the box (2–3 s)', pose: { trunk: 146, head: 165, thigh: 84, shin: -22, thighOut: 16, shinOut: 6, footOut: 16, ua: -12, fa: 122, uaOut: 14, faOut: -12 }, move: 2300, hold: 700 }],
+    angles: [{ at: 'kneeN', a: 'hipN', b: 'ankleN', frame: 1 }, { at: 'hipN', a: 'up', b: 'neck', frame: 1, f: 'l', r: 14 }],
+    tips: [
+      { at: 'kneeN', off: [4, 6, 0], text: '<b>Knees follow your toes.</b> Push them out in line with your feet, never caving in. A little past the toes is fine.' },
+      { at: 'neck', off: [-6, 6, 0], text: '<b>Chest up, back flat.</b> Lean from the hips (about 30–40°), don\u2019t round.' },
+      { at: 'pelvis', off: [-12, -6, 0], text: '<b>Hips back and down</b> along the dotted path until you lightly touch the box.' },
+      { at: 'ankleN', off: [8, -2, 0], text: '<b>Whole foot down,</b> heels stay planted.' }] },
+  'leg-press': { works: ['quads', 'glutes'], anchor: { type: 'hip', x: -20, y: 52 }, views: _SV, view: 'side', path: 'ankleN', cam: { x: 15, y: 70, dist: 390, up: 120 },
+    props: [{ t: 'pad', frame: 0, side: -1, off: 15, post: true }, { t: 'seat', x: -18, y: 42, w: 36 }, { t: 'plate', tilt: -45 }],
+    frames: [
+      { cue: 'Legs long, knees soft (not locked)', pose: { trunk: -138, head: -150, thigh: 124, shin: 136, foot: 222, thighOut: 8, shinOut: 6, ua: 20, fa: 70, uaOut: 14 }, move: 900, hold: 500 },
+      { cue: 'Lower with control (2–3 s)', pose: { trunk: -138, head: -150, thigh: 160, shin: 74, foot: 170, thighOut: 14, shinOut: 6, ua: 20, fa: 70, uaOut: 14 }, move: 2300, hold: 600 }],
+    angles: [{ at: 'kneeN', a: 'hipN', b: 'ankleN', frame: 1 }],
+    tips: [
+      { at: 'midBack', off: [-8, -8, 0], text: '<b>Lower back stays on the pad.</b> Stop lowering just before your hips start to curl up.' },
+      { at: 'kneeN', off: [4, 6, 0], text: '<b>Knees track over your toes,</b> never caving inward.' },
+      { at: 'ankleN', off: [8, 4, 0], text: '<b>Feet shoulder-width, mid-plate,</b> pushing through the whole foot.' },
+      { at: 'hipN', off: [8, 8, 0], text: '<b>Don\u2019t lock your knees</b> at the top.' }] },
+  'split-squat': { works: ['quads', 'glutes'], anchor: { type: 'ankle', x: 18 }, views: _SV, view: 'side', path: 'kneeF',
+    props: [{ t: 'db', hand: 'both', axis: 'x' }],
+    frames: [
+      { cue: 'Long stance, back heel up', pose: { trunk: 178, thigh: 18, shin: -4, f_thigh: -24, f_shin: -48, f_foot: 22, thighOut: 4, ua: 2, fa: 2, uaOut: 10 }, move: 900, hold: 500 },
+      { cue: 'Drop the back knee straight down (2 s)', pose: { trunk: 176, thigh: 80, shin: -14, f_thigh: -4, f_shin: -82, f_foot: 28, thighOut: 4, ua: 2, fa: 2, uaOut: 10 }, move: 2000, hold: 600 }],
+    angles: [{ at: 'kneeN', a: 'hipN', b: 'ankleN', frame: 1 }],
+    tips: [
+      { at: 'kneeN', off: [6, 6, 0], text: '<b>Front knee stays over the middle of your foot,</b> not caving in.' },
+      { at: 'kneeF', off: [-6, 4, 0], text: '<b>Back knee drops straight down</b> toward the floor, on the dotted path.' },
+      { at: 'neck', off: [-6, 6, 0], text: '<b>Torso tall,</b> brace your belly.' },
+      { at: 'ankleN', off: [8, -2, 0], text: '<b>Push through the whole front foot</b> to stand.' }] },
+  'reverse-lunge': { works: ['quads', 'glutes'], anchor: { type: 'ankle', x: 18 }, views: _SV, view: 'side', path: 'ankleF',
+    props: [{ t: 'db', hand: 'both', axis: 'x' }],
+    frames: [
+      { cue: 'Stand tall, feet together', pose: { ..._ST, ua: 2, fa: 2, uaOut: 10 }, move: 1000, hold: 400 },
+      { cue: 'Step BACK, back knee down (2 s)', pose: { trunk: 176, thigh: 80, shin: -14, f_thigh: -4, f_shin: -82, f_foot: 28, thighOut: 4, ua: 2, fa: 2, uaOut: 10 }, move: 2000, hold: 600 }],
+    angles: [{ at: 'kneeN', a: 'hipN', b: 'ankleN', frame: 1 }],
+    tips: [
+      { at: 'ankleF', off: [-6, 6, 0], text: '<b>Step back, not forward</b> (easier on your knees). Follow the dotted path.' },
+      { at: 'kneeN', off: [6, 6, 0], text: '<b>Front knee stays over the middle of the foot.</b>' },
+      { at: 'neck', off: [-6, 6, 0], text: '<b>Stay tall.</b> Hold a rack with one hand if you wobble.' },
+      { at: 'ankleN', off: [8, -2, 0], text: '<b>Push through the front heel</b> to come back up.' }] },
+  'step-up': { works: ['quads', 'glutes'], anchor: { type: 'ankle', x: 14, y: 34 }, views: _SV, view: 'side', path: 'pelvis', cam: { x: -6, y: 112, dist: 450, up: 130 },
+    props: [{ t: 'box', x: 18, h: 34, w: 40 }, { t: 'db', hand: 'both', axis: 'x' }],
+    frames: [
+      { cue: 'Whole foot on the box', pose: { trunk: 172, thigh: 74, shin: -12, f_thigh: -10, f_shin: -4, thighOut: 4, ua: 2, fa: 2, uaOut: 10 }, move: 900, hold: 500 },
+      { cue: 'Drive up through the top heel', pose: { trunk: 178, thigh: 0, shin: 0, f_thigh: 2, f_shin: 0, thighOut: 4, ua: 2, fa: 2, uaOut: 10 }, move: 1500, hold: 500 }],
+    tips: [
+      { at: 'ankleN', off: [10, 0, 0], text: '<b>Whole foot on the box,</b> knee-height or lower.' },
+      { at: 'kneeN', off: [6, 6, 0], text: '<b>Knee tracks over your toes,</b> not inward, as you drive up.' },
+      { at: 'ankleF', off: [-8, 4, 0], text: '<b>Don\u2019t push off the bottom foot.</b> The top leg does the work.' },
+      { at: 'pelvis', off: [-12, 0, 0], text: '<b>Lower slowly</b> along the same path.' }] },
+  'bss': { works: ['quads', 'glutes'], anchor: { type: 'ankle', x: 26 }, views: _SV, view: 'side', path: 'pelvis',
+    props: [{ t: 'bench', x: -66, y: 44, len: 60 }],
+    frames: [
+      { cue: 'Back foot laces-down on the bench', pose: { trunk: 176, thigh: 22, shin: -6, f_thigh: -30, f_shin: -110, f_foot: 0, thighOut: 4, ua: 2, fa: 2, uaOut: 10 }, move: 900, hold: 500 },
+      { cue: 'Drop straight down (2 s)', pose: { trunk: 170, thigh: 82, shin: -12, f_thigh: -6, f_shin: -118, f_foot: -20, thighOut: 4, ua: 2, fa: 2, uaOut: 10 }, move: 2000, hold: 600 }],
+    angles: [{ at: 'kneeN', a: 'hipN', b: 'ankleN', frame: 1 }],
+    tips: [
+      { at: 'kneeN', off: [6, 6, 0], text: '<b>Front knee over the middle of your foot,</b> shin fairly upright.' },
+      { at: 'ankleN', off: [8, -2, 0], text: '<b>Front foot far enough from the bench</b> that the knee doesn\u2019t shoot forward.' },
+      { at: 'pelvis', off: [-12, 0, 0], text: '<b>Drop straight down</b> on the dotted path. Bodyweight first, then dumbbells.' }] },
+  // ── legs: hip-dominant ──
+  'trap-dl': { works: ['glutes', 'hamstrings', 'quads'], anchor: { type: 'ankle', x: 0 }, views: _SV, view: 'angle', path: 'hands',
+    props: [{ t: 'trap' }],
+    frames: [
+      { cue: 'Stand tall, no leaning back', pose: { ..._ST, ua: 0, fa: 0, uaOut: 12 }, move: 900, hold: 500 },
+      { cue: 'Hips back, chest up, brace (2 s)', pose: { trunk: 138, head: 150, thigh: 62, shin: -16, thighOut: 6, ua: 0, fa: 0, uaOut: 14 }, move: 2000, hold: 600 }],
+    angles: [{ at: 'hipN', a: 'up', b: 'neck', frame: 1, f: 'l', r: 14 }],
+    tips: [
+      { at: 'midBack', off: [-8, 8, 0], text: '<b>Flat back, chest up.</b> Never round your lower back.' },
+      { at: 'hands', off: [8, 0, 0], text: '<b>Use the high handles</b> and lift the bar straight up the dotted path.' },
+      { at: 'ankleN', off: [8, -2, 0], text: '<b>Brace, then push the floor away.</b>' },
+      { at: 'neck', off: [8, 8, 0], text: '<b>Stand tall at the top.</b> Don\u2019t lean back.' }] },
+  'db-rdl': { works: ['hamstrings', 'glutes'], anchor: { type: 'ankle', x: 0 }, views: _SV, view: 'side', path: 'handN',
+    props: [{ t: 'db', hand: 'both', axis: 'x' }],
+    frames: [
+      { cue: 'Soft knees, brace', pose: { trunk: 179, thigh: 0, shin: -3, thighOut: 3, shinOut: 3, ua: 3, fa: 3 }, move: 900, hold: 500 },
+      { cue: 'Hips back, flat back', pose: { trunk: 104, head: 118, thigh: 17, shin: -3, thighOut: 3, shinOut: 3, ua: 1, fa: 1 }, move: 2300, hold: 700 }],
+    angles: [{ at: 'hipN', a: 'up', b: 'neck', frame: 1, r: 14 }, { at: 'kneeN', a: 'hipN', b: 'ankleN', frame: 1, f: 'b' }],
+    tips: [
+      { at: 'neck', off: [-16, 10, 0], text: '<b>Flat back from hips to head.</b> Don\u2019t round to reach lower or arch at the top.' },
+      { at: 'kneeN', off: [8, 2, 0], text: '<b>Soft knees (about 15–20°)</b> that stay still. It\u2019s a hip hinge, not a squat.' },
+      { at: 'handN', off: [10, 0, 0], text: '<b>Dumbbells slide straight down your legs</b> on the dotted path. Stop just below the knee.' },
+      { at: 'pelvis', off: [-14, 0, 0], text: '<b>Push your hips back,</b> then squeeze your glutes to stand.' }] },
+  'glute-bridge': { works: ['glutes', 'hamstrings'], anchor: { type: 'ankle', x: 30 }, views: _SV, view: 'side', path: 'pelvis', cam: { x: -5, y: 28, dist: 300, up: 115 },
+    props: [{ t: 'mat' }, { t: 'hipdb' }],
+    frames: [
+      { cue: 'Feet flat, ribs down', pose: { trunk: -88, head: -90, thigh: 140, shin: 30, foot: 90, thighOut: 6, shinOut: 4, ua: 92, fa: 92, uaOut: 14 }, move: 1000, hold: 400 },
+      { cue: 'Squeeze glutes, pause 1 s', pose: { trunk: -62, head: -92, thigh: 104, shin: 10, foot: 90, thighOut: 6, shinOut: 4, ua: 92, fa: 92, uaOut: 14 }, move: 1300, hold: 1100 }],
+    angles: [{ at: 'kneeN', a: 'hipN', b: 'ankleN', frame: 1 }],
+    lines: [{ from: 'shN', to: 'kneeN', frame: 1 }],
+    tips: [
+      { at: 'pelvis', off: [0, 14, 0], text: '<b>Shoulders, hips and knees in one straight line</b> at the top (dashed line). Don\u2019t push the hips higher.' },
+      { at: 'neck', off: [8, 10, 0], text: '<b>Ribs down, don\u2019t arch your lower back.</b> The squeeze comes from the glutes.' },
+      { at: 'kneeN', off: [0, 10, 0], text: '<b>Knees about 90° at the top,</b> pointing the same way as your toes.' },
+      { at: 'ankleN', off: [8, -2, 0], text: '<b>Push through your heels,</b> not your toes.' }] },
+  'hip-thrust': { works: ['glutes', 'hamstrings'], anchor: { type: 'ankle', x: 34 }, views: _SV, view: 'side', path: 'pelvis', cam: { x: -10, y: 40, dist: 330, up: 120 },
+    props: [{ t: 'bench', under: 'shN', frame: 1, len: 70 }, { t: 'hipdb' }],
+    frames: [
+      { cue: 'Upper back on the bench, chin tucked', pose: { trunk: -118, head: -100, thigh: 128, shin: 24, foot: 90, thighOut: 6, ua: 120, fa: 60, uaOut: 20 }, move: 1000, hold: 400 },
+      { cue: 'Drive up to a flat table, pause', pose: { trunk: -94, head: -60, thigh: 96, shin: 6, foot: 90, thighOut: 6, ua: 120, fa: 60, uaOut: 20 }, move: 1300, hold: 1000 }],
+    angles: [{ at: 'kneeN', a: 'hipN', b: 'ankleN', frame: 1 }],
+    lines: [{ from: 'shN', to: 'kneeN', frame: 1 }],
+    tips: [
+      { at: 'pelvis', off: [0, 14, 0], text: '<b>Body flat like a table</b> at the top (dashed line), knees about 90°.' },
+      { at: 'midBack', off: [0, 10, 0], text: '<b>Ribs down, don\u2019t over-arch</b> your lower back at the top.' },
+      { at: 'head', off: [-4, 10, 0], text: '<b>Chin tucked,</b> eyes forward, not up at the ceiling.' },
+      { at: 'ankleN', off: [8, -2, 0], text: '<b>Drive through your heels.</b>' }] },
+  'ham-curl': { works: ['hamstrings'], anchor: { type: 'hip', x: -6, y: 62 }, views: _SV, view: 'side', path: 'ankleN', cam: { x: -6, y: 60, dist: 340, up: 130 },
+    props: [{ t: 'bench', x: 24, y: 50, len: 90 }, { t: 'roller', off: [0, 7, 0] }],
+    frames: [
+      { cue: 'Knees just off the pad edge', pose: { trunk: 90, head: 70, thigh: -90, shin: -92, foot: -10, thighOut: 3, ua: 150, fa: 40, uaOut: 18 }, move: 900, hold: 400 },
+      { cue: 'Curl up, squeeze 1 s', pose: { trunk: 90, head: 70, thigh: -90, shin: -178, foot: -120, thighOut: 3, ua: 150, fa: 40, uaOut: 18 }, move: 1300, hold: 900 }],
+    angles: [{ at: 'kneeN', a: 'hipN', b: 'ankleN', frame: 1 }],
+    tips: [
+      { at: 'pelvis', off: [0, 12, 0], text: '<b>Hips stay down on the pad.</b>' },
+      { at: 'ankleN', off: [-8, 4, 0], text: '<b>Curl up along the dotted path,</b> squeeze for a second at the top.' },
+      { at: 'kneeN', off: [-6, -4, 0], text: '<b>Lower slowly.</b> Don\u2019t drop the weight.' }] },
+  'pull-through': { works: ['glutes', 'hamstrings'], anchor: { type: 'ankle', x: 10 }, views: _SV, view: 'side', path: 'hands',
+    props: [{ t: 'pulley', at: [-80, 10, 0] }, { t: 'cable', from: [-80, 10, 0], hand: 'hands' }],
+    frames: [
+      { cue: 'Stand tall, squeeze glutes', pose: { ..._ST, ua: 6, fa: 6, uaOut: 2 }, move: 900, hold: 500 },
+      { cue: 'Hips back, flat back (2 s)', pose: { trunk: 108, head: 118, thigh: 18, shin: -6, thighOut: 8, ua: -28, fa: -30, uaOut: 2 }, move: 2000, hold: 500 }],
+    angles: [{ at: 'hipN', a: 'up', b: 'neck', frame: 1, r: 14 }],
+    tips: [
+      { at: 'midBack', off: [-8, 10, 0], text: '<b>Flat back</b> as you push your hips back.' },
+      { at: 'hands', off: [8, 0, 0], text: '<b>Arms just hold the rope.</b> Don\u2019t pull with them.' },
+      { at: 'pelvis', off: [-12, 0, 0], text: '<b>Snap your hips forward</b> and squeeze your glutes to stand.' }] },
+  // ── upper: pulls ──
+  'cs-row': { works: ['back', 'biceps'], anchor: { type: 'ankle', x: -36 }, views: _SV, view: 'angle', path: 'handN',
+    props: [{ t: 'pad', frame: 0, side: 1, off: 15, post: true }, { t: 'db', hand: 'both', axis: 'x' }],
+    frames: [
+      { cue: 'Chest on the pad, arms long', pose: { trunk: 128, head: 120, thigh: 14, shin: -6, thighOut: 5, ua: 0, fa: 0, uaOut: 10 }, move: 900, hold: 400 },
+      { cue: 'Elbows to hips, squeeze 1 s', pose: { trunk: 128, head: 120, thigh: 14, shin: -6, thighOut: 5, ua: -62, fa: -4, uaOut: 16 }, move: 1300, hold: 900 }],
+    tips: [
+      { at: 'midBack', off: [0, 12, 0], text: '<b>Chest stays on the pad,</b> so your lower back rests.' },
+      { at: 'elN', off: [-6, 6, 0], text: '<b>Pull your elbows toward your hips</b> along the dotted path.' },
+      { at: 'shN', off: [0, 10, 0], text: '<b>Squeeze your shoulder blades,</b> no shrugging.' },
+      { at: 'handN', off: [8, -4, 0], text: '<b>Lower slowly</b> to a full stretch.' }] },
+  'seated-row': { works: ['back', 'biceps'], anchor: { type: 'hip', x: -30, y: 46 }, views: _SV, view: 'side', path: 'handN', cam: { x: 10, y: 70, dist: 380, up: 120 },
+    props: [{ t: 'seat', x: -30, y: 38, w: 50 }, { t: 'pulley', at: [80, 74, 0] }, { t: 'cable', from: [80, 74, 0], hand: 'hands' }],
+    frames: [
+      { cue: 'Sit tall, arms long', pose: { trunk: 178, thigh: 84, shin: 40, foot: 150, thighOut: 6, ua: 82, fa: 86, uaOut: 4 }, move: 900, hold: 400 },
+      { cue: 'Handle to your lower ribs, squeeze', pose: { trunk: 182, thigh: 84, shin: 40, foot: 150, thighOut: 6, ua: -24, fa: 78, uaOut: 10 }, move: 1300, hold: 900 }],
+    tips: [
+      { at: 'midBack', off: [-10, 0, 0], text: '<b>Sit tall, torso still.</b> No rocking back and forth.' },
+      { at: 'handN', off: [8, 4, 0], text: '<b>Pull the handle to your lower ribs</b> along the dotted path.' },
+      { at: 'shN', off: [-4, 10, 0], text: '<b>Shoulder blades back</b> at the end, forward at the stretch.' },
+      { at: 'kneeN', off: [4, 8, 0], text: '<b>Knees soft,</b> lower back neutral.' }] },
+  'sa-cable-row': { works: ['back', 'biceps'], anchor: { type: 'ankle', x: 16 }, views: _SV, view: 'angle', path: 'handN',
+    props: [{ t: 'pulley', at: [100, 112, 10] }, { t: 'cable', from: [100, 112, 10], hand: 'handN' }],
+    frames: [
+      { cue: 'Reach long, let the shoulder blade move forward', pose: { trunk: 170, thigh: 10, shin: -4, f_thigh: -16, f_shin: -10, f_foot: 70, thighOut: 4, ua: 82, fa: 86, uaOut: 0, f_ua: 22, f_fa: 150, f_uaOut: 24 }, move: 900, hold: 400 },
+      { cue: 'Elbow to your hip, squeeze', pose: { trunk: 172, thigh: 10, shin: -4, f_thigh: -16, f_shin: -10, f_foot: 70, thighOut: 4, ua: -34, fa: 78, uaOut: 6, f_ua: 22, f_fa: 150, f_uaOut: 24 }, move: 1300, hold: 900 }],
+    tips: [
+      { at: 'elN', off: [-6, 6, 0], text: '<b>Pull your elbow toward your hip</b> on the dotted path.' },
+      { at: 'midBack', off: [-8, 8, 0], text: '<b>No twisting</b> your torso to cheat.' },
+      { at: 'shN', off: [0, 10, 0], text: '<b>No shrugging.</b> Shoulder down, away from your ear.' }] },
+  'lat-pulldown': { works: ['back', 'biceps'], anchor: { type: 'hip', x: 0, y: 52 }, views: _SV, view: 'angle', path: 'hands', cam: { x: 0, y: 100, dist: 420, up: 130 },
+    props: [{ t: 'seat', x: 0, y: 44, w: 38 }, { t: 'pulley', at: [6, 225, 0] }, { t: 'cable', from: [6, 225, 0], hand: 'hands' }],
+    frames: [
+      { cue: 'Arms long overhead (stop short of a full hang)', pose: { trunk: 190, thigh: 88, shin: 0, thighOut: 6, ua: 172, fa: 176, uaOut: 10, faOut: -6 }, move: 900, hold: 400 },
+      { cue: 'Pull to your upper chest, elbows to ribs', pose: { trunk: 194, thigh: 88, shin: 0, thighOut: 6, ua: 14, fa: 160, uaOut: 18, faOut: -10 }, move: 1300, hold: 800 }],
+    tips: [
+      { at: 'hands', off: [10, 0, 0], text: '<b>Pull to your upper chest,</b> never behind your neck.' },
+      { at: 'elN', off: [6, -4, 0], text: '<b>Elbows drive down toward your ribs.</b>' },
+      { at: 'midBack', off: [-10, 0, 0], text: '<b>Slight lean back, no swinging.</b>' },
+      { at: 'shN', off: [-4, 10, 0], text: '<b>Control it up.</b> Stop short of a full hang if the shoulder niggles.' }] },
+  'sa-pulldown': { works: ['back'], anchor: { type: 'ankle', x: 30 }, views: _SV, view: 'front', path: 'handN', cam: { x: 0, y: 90, dist: 420, up: 120 },
+    props: [{ t: 'pulley', at: [10, 220, 70] }, { t: 'cable', from: [10, 220, 70], hand: 'handN' }],
+    frames: [
+      { cue: 'Half-kneel, arm reaching up and out', pose: { ..._KNEEL, ua: 168, uaOut: 26, fa: 172, faOut: 10, f_ua: 22, f_fa: 150, f_uaOut: 24 }, move: 900, hold: 400 },
+      { cue: 'Elbow down to your side pocket', pose: { ..._KNEEL, ua: 4, uaOut: 18, fa: 150, faOut: 8, f_ua: 22, f_fa: 150, f_uaOut: 24 }, move: 1300, hold: 800 }],
+    tips: [
+      { at: 'elN', off: [6, 0, 6], text: '<b>Pull your elbow down to your side pocket</b> on the dotted path.' },
+      { at: 'midBack', off: [0, 8, 0], text: '<b>Ribs down, no leaning</b> or twisting.' },
+      { at: 'shN', off: [0, 10, 0], text: '<b>No shrugging.</b>' }] },
+  'inverted-row': { works: ['back', 'biceps'], anchor: { type: 'ankle', x: 70 }, views: _SV, view: 'side', path: 'neck', cam: { x: 10, y: 60, dist: 380, up: 120 },
+    props: [{ t: 'bar', frame: 0, hand: 'hands' }],
+    frames: [
+      { cue: 'Body straight, arms long', pose: { trunk: -118, head: -118, thigh: 62, shin: 62, foot: 160, thighOut: 3, ua: 178, fa: 180, uaOut: 14 }, move: 900, hold: 400 },
+      { cue: 'Pull your chest to the bar', pose: { trunk: -126, head: -126, thigh: 54, shin: 54, foot: 150, thighOut: 3, ua: 120, fa: 196, uaOut: 30 }, move: 1300, hold: 800 }],
+    lines: [{ from: 'neck', to: 'ankleN', frame: 0 }],
+    tips: [
+      { at: 'pelvis', off: [0, -10, 0], text: '<b>Body in one straight line</b> (dashed line), heels down.' },
+      { at: 'neck', off: [-4, 10, 0], text: '<b>Pull your chest to the bar.</b> Raise the bar to make it easier.' },
+      { at: 'shN', off: [0, 10, 0], text: '<b>No shrugging</b> toward your ears.' }] },
+  // ── upper: pushes ──
+  'db-bench': { works: ['chest', 'shoulders', 'triceps'], anchor: { type: 'hip', x: 24, y: 58 }, views: { top: 'top', angle: 34, side: 0 }, view: 'top', path: 'handN', cam: { x: -12, y: 60, dist: 345, up: 150 },
+    props: [{ t: 'bench', x: -20, y: 48 }, { t: 'db', hand: 'both', axis: 'x' }],
+    frames: [
+      { cue: 'Press up', pose: { trunk: -90, head: -90, thigh: 78, shin: 2, foot: 90, thighOut: 14, shinOut: 10, ua: 178, uaOut: 4, fa: 178, faOut: -2 }, move: 900, hold: 500 },
+      { cue: 'Lower to chest level (2 s)', pose: { trunk: -90, head: -90, thigh: 78, shin: 2, foot: 90, thighOut: 14, shinOut: 10, ua: 60, uaOut: 35, fa: 178 }, move: 2000, hold: 700 }],
+    angles: [{ at: 'shN', a: 'spineN', b: 'elN', frame: 1, r: 15 }],
+    tips: [
+      { at: 'elN', off: [4, 2, 8], text: '<b>Elbows about 45° from your body</b> (the blue angle), not flared out to 90°.' },
+      { at: 'handN', off: [8, 6, 0], text: '<b>Dumbbells travel straight up and down</b> over your chest, on the dotted path.' },
+      { at: 'shF', off: [-8, 6, -4], text: '<b>Shoulder blades squeezed back and down</b> into the bench.' },
+      { at: 'pelvis', off: [8, 10, 0], text: '<b>Stop at chest level.</b> Elbows don\u2019t drop far below the bench.' }] },
+  'incline-db-press': { works: ['chest', 'shoulders', 'triceps'], anchor: { type: 'hip', x: 20, y: 56 }, views: { angle: 34, top: 'top', side: 0 }, view: 'angle', path: 'handN', cam: { x: -6, y: 72, dist: 360, up: 150 },
+    props: [{ t: 'pad', frame: 0, side: -1, off: 14, post: true }, { t: 'seat', x: 26, y: 47, w: 34 }, { t: 'db', hand: 'both', axis: 'x' }],
+    frames: [
+      { cue: 'Press up over your upper chest', pose: { trunk: -114, head: -110, thigh: 80, shin: 2, foot: 90, thighOut: 14, shinOut: 10, ua: 172, uaOut: 4, fa: 176 }, move: 900, hold: 500 },
+      { cue: 'Lower to upper-chest level (2 s)', pose: { trunk: -114, head: -110, thigh: 80, shin: 2, foot: 90, thighOut: 14, shinOut: 10, ua: 62, uaOut: 42, fa: 176 }, move: 2000, hold: 700 }],
+    angles: [{ at: 'shN', a: 'spineN', b: 'elN', frame: 1, r: 15 }, { at: 'pelvis', a: 'fwd', b: 'neck', frame: 0, r: 20, f: 'i', lbl: 'incline' }],
+    tips: [
+      { at: 'midBack', off: [0, 12, 0], text: '<b>Bench on a LOW incline (15–30°).</b> Steeper turns it into a shoulder press.' },
+      { at: 'elN', off: [4, 2, 8], text: '<b>Elbows about 45° from your body,</b> not flared.' },
+      { at: 'handN', off: [8, 6, 0], text: '<b>Press up and slightly together</b> on the dotted path.' }] },
+  'floor-press': { works: ['chest', 'triceps'], anchor: { type: 'hip', x: 30, y: 13 }, views: { angle: 34, top: 'top', side: 0 }, view: 'angle', path: 'handN', cam: { x: -10, y: 26, dist: 320, up: 140 },
+    props: [{ t: 'mat' }, { t: 'db', hand: 'both', axis: 'x' }],
+    frames: [
+      { cue: 'Press up', pose: { trunk: -90, head: -90, thigh: 140, shin: 30, foot: 90, thighOut: 10, ua: 178, uaOut: 4, fa: 178 }, move: 900, hold: 500 },
+      { cue: 'Upper arms touch the floor (2 s)', pose: { trunk: -90, head: -90, thigh: 140, shin: 30, foot: 90, thighOut: 10, ua: 82, uaOut: 42, fa: 178 }, move: 2000, hold: 700 }],
+    angles: [{ at: 'shN', a: 'spineN', b: 'elN', frame: 1, r: 15 }],
+    tips: [
+      { at: 'elN', off: [4, 6, 6], text: '<b>Upper arms touch the floor,</b> about 45° from your body. The floor limits the depth for your shoulder.' },
+      { at: 'handN', off: [8, 6, 0], text: '<b>Press straight up</b> and slightly together.' },
+      { at: 'pelvis', off: [10, 8, 0], text: '<b>No bouncing</b> the elbows off the floor.' }] },
+  'cable-chest-press': { works: ['chest', 'shoulders', 'triceps'], anchor: { type: 'ankle', x: 18 }, views: _SV, view: 'angle', path: 'handN',
+    props: [{ t: 'pulley', at: [-80, 130, 40] }, { t: 'cable', from: [-80, 130, 40], hand: 'handN' }, { t: 'pulley', at: [-80, 130, -40] }, { t: 'cable', from: [-80, 130, -40], hand: 'handF' }],
+    frames: [
+      { cue: 'Staggered stance, handles at chest', pose: { trunk: 172, thigh: 14, shin: -4, f_thigh: -16, f_shin: -10, f_foot: 70, thighOut: 4, ua: -30, uaOut: 34, fa: 96, faOut: -10 }, move: 900, hold: 400 },
+      { cue: 'Press forward and slightly together', pose: { trunk: 172, thigh: 14, shin: -4, f_thigh: -16, f_shin: -10, f_foot: 70, thighOut: 4, ua: 84, uaOut: 8, fa: 86, faOut: -4 }, move: 1300, hold: 700 }],
+    angles: [{ at: 'shN', a: 'spineN', b: 'elN', frame: 0, r: 15 }],
+    tips: [
+      { at: 'elN', off: [-4, 6, 6], text: '<b>Elbows about 45° from your body,</b> not flared.' },
+      { at: 'midBack', off: [-8, 8, 0], text: '<b>Ribs down, brace.</b> Don\u2019t arch your lower back.' },
+      { at: 'handN', off: [8, 4, 0], text: '<b>Press forward and slightly together</b> on the dotted path.' }] },
+  'push-up': { works: ['chest', 'triceps', 'core'], anchor: { type: 'ankle', x: -66 }, views: { angle: 34, side: 0, front: 88 }, view: 'angle', path: 'neck', cam: { x: 4, y: 30, dist: 340, up: 130 },
+    props: [{ t: 'mat' }],
+    frames: [
+      { cue: 'Arms straight, body in one line', pose: { trunk: 115, head: 112, thigh: -65, shin: -65, foot: -20, thighOut: 3, ua: 0, uaOut: 12, fa: 0 }, move: 1000, hold: 400 },
+      { cue: 'Lower your chest (2 s)', pose: { trunk: 100, head: 100, thigh: -80, shin: -80, foot: -10, thighOut: 3, ua: -82, uaOut: 44, fa: 2 }, move: 2000, hold: 500 }],
+    angles: [{ at: 'shN', a: 'spineN', b: 'elN', frame: 1, r: 15 }],
+    lines: [{ from: 'neck', to: 'ankleN', frame: 0 }],
+    tips: [
+      { at: 'pelvis', off: [0, 12, 0], text: '<b>Body in one straight line</b> (dashed line). Squeeze your glutes so your hips don\u2019t sag.' },
+      { at: 'elN', off: [4, 6, 6], text: '<b>Elbows about 45° from your body,</b> not flared.' },
+      { at: 'handN', off: [8, 0, 0], text: '<b>Hands under your shoulders,</b> a little wider. Hands on a bench to make it easier.' }] },
+  'landmine-press': { works: ['shoulders', 'chest', 'triceps'], anchor: { type: 'ankle', x: 30 }, views: _SV, view: 'angle', path: 'handN', cam: { x: 30, y: 90, dist: 430, up: 120 },
+    props: [{ t: 'landmine', pivot: [140, 2, 18], hand: 'handN' }],
+    frames: [
+      { cue: 'Bar end at your shoulder, palm in', pose: { ..._KNEEL, ua: 22, uaOut: 22, fa: 168, faOut: -10, f_ua: 22, f_fa: 150, f_uaOut: 24 }, move: 900, hold: 400 },
+      { cue: 'Press up and forward', pose: { ..._KNEEL, ua: 132, uaOut: 8, fa: 134, f_ua: 22, f_fa: 150, f_uaOut: 24 }, move: 1300, hold: 600 }],
+    tips: [
+      { at: 'handN', off: [8, 6, 0], text: '<b>Press up and forward at an angle</b> along the dotted path, not straight overhead.' },
+      { at: 'midBack', off: [-8, 6, 0], text: '<b>Ribs down,</b> don\u2019t arch your lower back.' },
+      { at: 'pelvis', off: [-10, -4, 0], text: '<b>Squeeze the glute of the down knee.</b>' },
+      { at: 'shN', off: [0, 10, 0], text: '<b>Let the shoulder blade move with your arm,</b> no shrugging.' }] },
+  'hk-db-press': { works: ['shoulders', 'triceps'], anchor: { type: 'ankle', x: 30 }, views: _SV, view: 'angle', path: 'handN',
+    props: [{ t: 'db', hand: 'handN', axis: 'x' }],
+    frames: [
+      { cue: 'Dumbbell at the shoulder, palm in', pose: { ..._KNEEL, ua: 16, uaOut: 26, fa: 176, faOut: -6, f_ua: 22, f_fa: 150, f_uaOut: 24 }, move: 900, hold: 400 },
+      { cue: 'Press up and slightly forward', pose: { ..._KNEEL, ua: 164, uaOut: 12, fa: 166, f_ua: 22, f_fa: 150, f_uaOut: 24 }, move: 1300, hold: 600 }],
+    tips: [
+      { at: 'handN', off: [8, 6, 0], text: '<b>Press only as high as pain-free,</b> slightly forward.' },
+      { at: 'midBack', off: [-8, 6, 0], text: '<b>Ribs down,</b> no leaning back.' },
+      { at: 'pelvis', off: [-10, -4, 0], text: '<b>Squeeze the glute of the down knee.</b> Start light.' }] },
+
+  // ── warm-up ──
+  'w-cardio': { works: ['quads', 'calves'], anchor: { type: 'hip', x: 0, y: 97 }, views: _SV, view: 'angle',
+    frames: [
+      { cue: 'March on the spot', pose: { ..._ST, f_thigh: 0, f_shin: 0, ua: 4, fa: 30, f_ua: 4, f_fa: 30 }, move: 400, hold: 50 },
+      { cue: 'March on the spot', pose: { ..._ST, thigh: 62, shin: -4, f_thigh: 0, f_shin: 0, ua: -24, fa: 40, f_ua: 30, f_fa: 90 }, move: 450, hold: 80 },
+      { cue: 'March on the spot', pose: { ..._ST, f_thigh: 0, f_shin: 0, ua: 4, fa: 30, f_ua: 4, f_fa: 30 }, move: 400, hold: 50 },
+      { cue: 'March on the spot', pose: { ..._ST, thigh: 0, shin: 0, f_thigh: 62, f_shin: -4, f_ua: -24, f_fa: 40, ua: 30, fa: 90 }, move: 450, hold: 80 }],
+    tips: [{ at: 'neck', off: [0, 12, 0], text: '<b>Easy pace:</b> you could still hold a conversation.' }] },
+  'w-er': { works: ['shoulders'], anchor: { type: 'ankle', x: 0 }, views: { front: 88, angle: 40, side: 0 }, view: 'front', path: 'handN',
+    props: [{ t: 'band', from: [20, 104, -70], hand: 'handN' }, { t: 'pulley', at: [20, 104, -76] }],
+    frames: [
+      { cue: 'Elbow tucked, forearm forward', pose: { ..._ST, ua: 2, uaOut: 4, fa: 90, faOut: -10 }, move: 900, hold: 400 },
+      { cue: 'Rotate out slowly, 2 s back', pose: { ..._ST, ua: 2, uaOut: 4, fa: 90, faOut: 62 }, move: 1200, hold: 600 }],
+    angles: [{ at: 'elN', a: 'fwd', b: 'handN', frame: 1, r: 12 }],
+    tips: [
+      { at: 'elN', off: [0, 0, 10], text: '<b>Elbow tucked at your side</b> (a rolled towel helps).' },
+      { at: 'handN', off: [6, 6, 6], text: '<b>Rotate out slowly</b> along the dotted path, 2 seconds back.' },
+      { at: 'shN', off: [0, 10, 0], text: '<b>Shoulder blade back and down.</b>' }] },
+  'w-wallslide': { works: ['shoulders', 'back'], anchor: { type: 'ankle', x: -10 }, views: { side: 0, angle: -40, back: -88 }, view: 'side', path: 'handN',
+    props: [{ t: 'wall', x: 30 }],
+    frames: [
+      { cue: 'Forearms on the wall, elbows at shoulder height', pose: { ..._ST, ua: 86, uaOut: 46, fa: 180, faOut: -4 }, move: 900, hold: 400 },
+      { cue: 'Slide up only as high as comfortable', pose: { ..._ST, ua: 150, uaOut: 30, fa: 178, faOut: -2 }, move: 1600, hold: 500 }],
+    tips: [
+      { at: 'handN', off: [-6, 6, 0], text: '<b>Slide up only as high as it\u2019s comfortable.</b>' },
+      { at: 'midBack', off: [-10, 0, 0], text: '<b>Ribs down,</b> lower back neutral (no arching).' },
+      { at: 'shN', off: [-6, 8, 0], text: '<b>Feel the shoulder blades wrap</b> around your ribs.' }] },
+  'w-deadbug': { works: ['core'], anchor: { type: 'hip', x: 10, y: 14 }, views: { angle: 36, side: 0, top: 'top' }, view: 'angle', cam: { x: -6, y: 30, dist: 320, up: 150 },
+    props: [{ t: 'mat' }],
+    frames: [
+      { cue: 'Arms up, knees over hips', pose: { trunk: -90, head: -90, thigh: 180, shin: 90, foot: 90, thighOut: 4, ua: 180, fa: 180, uaOut: 4 }, move: 800, hold: 400 },
+      { cue: 'Lower opposite arm and leg, breathe out', pose: { trunk: -90, head: -90, thigh: 180, shin: 90, foot: 90, f_thigh: 100, f_shin: 96, f_foot: 140, thighOut: 4, ua: -96, fa: -96, uaOut: 4, f_ua: 180, f_fa: 180 }, move: 1500, hold: 500 },
+      { cue: 'Arms up, knees over hips', pose: { trunk: -90, head: -90, thigh: 180, shin: 90, foot: 90, thighOut: 4, ua: 180, fa: 180, uaOut: 4 }, move: 1200, hold: 300 },
+      { cue: 'Other side', pose: { trunk: -90, head: -90, thigh: 100, shin: 96, foot: 140, f_thigh: 180, f_shin: 90, f_foot: 90, thighOut: 4, ua: 180, fa: 180, uaOut: 4, f_ua: -96, f_fa: -96 }, move: 1500, hold: 500 }],
+    tips: [
+      { at: 'midBack', off: [0, 10, 0], text: '<b>Press your lower back gently into the floor</b> the whole time.' },
+      { at: 'kneeF', off: [6, 6, 0], text: '<b>Lower the opposite arm and leg slowly,</b> breathing out.' },
+      { at: 'pelvis', off: [0, -8, 8], text: '<b>Stop before your back starts to arch.</b>' }] },
+  'w-birddog': { works: ['core', 'glutes', 'back'], anchor: { type: 'hip', x: -24, y: 57 }, views: _SV, view: 'angle', cam: { x: 4, y: 45, dist: 340, up: 130 },
+    props: [{ t: 'mat' }],
+    frames: [
+      { cue: 'Back flat like a table', pose: { trunk: 90, head: 100, thigh: 0, shin: -90, foot: -90, thighOut: 4, ua: 0, fa: 0, uaOut: 4 }, move: 800, hold: 400 },
+      { cue: 'Reach opposite arm and leg long, hold 3 s', pose: { trunk: 90, head: 100, thigh: 0, shin: -90, foot: -90, f_thigh: -90, f_shin: -90, f_foot: -40, thighOut: 4, ua: 92, fa: 92, uaOut: 4 }, move: 1200, hold: 1400 },
+      { cue: 'Back flat like a table', pose: { trunk: 90, head: 100, thigh: 0, shin: -90, foot: -90, thighOut: 4, ua: 0, fa: 0, uaOut: 4 }, move: 1000, hold: 300 },
+      { cue: 'Other side', pose: { trunk: 90, head: 100, thigh: -90, shin: -90, foot: -40, f_thigh: 0, f_shin: -90, f_foot: -90, thighOut: 4, ua: 0, fa: 0, f_ua: 92, f_fa: 92, uaOut: 4 }, move: 1200, hold: 1400 }],
+    lines: [{ from: 'handN', to: 'ankleF', frame: 1 }],
+    tips: [
+      { at: 'midBack', off: [0, 12, 0], text: '<b>Back flat like a table.</b>' },
+      { at: 'handN', off: [8, 6, 0], text: '<b>Reach long, not high</b> (dashed line).' },
+      { at: 'pelvis', off: [-6, 10, 0], text: '<b>Hips stay level:</b> no twisting.' }] },
+  'w-boxsquat': { works: ['quads', 'glutes'], anchor: { type: 'ankle', x: 0 }, views: _SV, view: 'angle', path: 'pelvis',
+    props: [{ t: 'box', x: -40, h: 42 }],
+    frames: [
+      { cue: 'Stand tall, arms forward', pose: { ..._ST, thighOut: 6, footOut: 16, ua: 82, fa: 84 }, move: 800, hold: 300 },
+      { cue: 'Sit back, tap the box', pose: { trunk: 146, head: 165, thigh: 84, shin: -22, thighOut: 16, shinOut: 6, footOut: 16, ua: 60, fa: 64 }, move: 1500, hold: 300 }],
+    tips: [
+      { at: 'kneeN', off: [4, 6, 0], text: '<b>Knees track over your toes.</b>' },
+      { at: 'ankleN', off: [8, -2, 0], text: '<b>Whole foot stays on the floor.</b>' }] },
+
+  // ── stretches ──
+  's-chest': { works: ['chest', 'shoulders'], anchor: { type: 'ankle', x: 10 }, views: { angle: 50, front: 88, side: 0 }, view: 'angle',
+    props: [{ t: 'door', x: 6 }],
+    frames: [
+      { cue: 'Forearm on the frame, elbow below shoulder', pose: { trunk: 178, thigh: 6, shin: -2, f_thigh: -10, f_shin: -6, f_foot: 80, thighOut: 4, ua: -8, uaOut: 70, fa: 180, faOut: 6 }, move: 1000, hold: 600 },
+      { cue: 'Step through gently, hold 30 s', pose: { trunk: 172, thigh: 20, shin: -6, f_thigh: -18, f_shin: -10, f_foot: 76, thighOut: 4, ua: -30, uaOut: 66, fa: 180, faOut: 4 }, move: 1800, hold: 2600 }],
+    angles: [{ at: 'shN', a: 'down', b: 'elN', frame: 1, r: 12 }],
+    tips: [
+      { at: 'elN', off: [0, 6, 6], text: '<b>Elbow BELOW shoulder height</b> (under 90°) to protect your shoulder.' },
+      { at: 'ankleN', off: [8, -2, 0], text: '<b>Step through gently</b> until you feel it across your chest.' },
+      { at: 'shN', off: [-6, 10, 0], text: '<b>Ease off</b> if you feel it in the front of the shoulder.' }] },
+  's-neck': { works: ['shoulders'], anchor: { type: 'ankle', x: 0 }, views: { front: 88, angle: 50 }, view: 'front', cam: { x: 0, y: 130, dist: 300, up: 140 },
+    frames: [
+      { cue: 'Sit or stand tall', pose: { ..._ST, ua: 2, fa: 2, uaOut: 6 }, move: 900, hold: 500 },
+      { cue: 'Ear toward shoulder, hold 30 s', pose: { ..._ST, headSide: 40, ua: 2, fa: 2, uaOut: 6, f_ua: 0, f_uaOut: 4 }, move: 1600, hold: 2600 }],
+    tips: [
+      { at: 'head', off: [0, 12, 6], text: '<b>Drop one ear toward your shoulder.</b>' },
+      { at: 'shF', off: [0, 6, -4], text: '<b>Let the other shoulder sink down,</b> breathe slowly.' }] },
+  's-hipflex': { works: ['quads'], anchor: { type: 'ankle', x: 34 }, views: _SV, view: 'side', path: 'pelvis',
+    props: [{ t: 'mat' }],
+    frames: [
+      { cue: 'Half-kneel, tall', pose: { ..._KNEEL, ua: 20, fa: 60, uaOut: 14 }, move: 900, hold: 500 },
+      { cue: 'Tuck pelvis, shift forward, hold 30 s', pose: { ..._KNEEL, thigh: 70, shin: -16, f_thigh: -22, f_shin: -92, trunk: 181, ua: 20, fa: 60, uaOut: 14 }, move: 1600, hold: 2600 }],
+    tips: [
+      { at: 'pelvis', off: [-10, 0, 0], text: '<b>Squeeze the glute of the back leg</b> and tuck your pelvis under.' },
+      { at: 'kneeN', off: [6, 6, 0], text: '<b>Shift slightly forward</b> on the dotted path.' },
+      { at: 'hipF', off: [-6, -6, 0], text: '<b>Feel it at the front of the back hip.</b>' }] },
+  's-quad': { works: ['quads'], lie: 'side', anchor: { type: 'hip', x: 0, y: 97 }, views: { above: 20, side: 0 }, view: 'above', cam: { x: 0, y: 14, dist: 300, up: 190 },
+    props: [{ t: 'mat' }],
+    frames: [
+      { cue: 'Lie on your side', pose: { trunk: 180, thigh: 0, shin: 0, f_thigh: 6, f_shin: 6, ua: 0, fa: 0, f_ua: 160, f_fa: 160, uaOut: 4 }, move: 900, hold: 500 },
+      { cue: 'Hold the top ankle, hold 30 s', pose: { trunk: 180, thigh: -10, shin: 170, foot: 200, f_thigh: 6, f_shin: 6, ua: -36, fa: -10, f_ua: 160, f_fa: 160, uaOut: 6 }, move: 1600, hold: 2600 }],
+    tips: [
+      { at: 'kneeN', off: [0, 8, 0], text: '<b>Keep the knees together</b> and tuck your pelvis.' },
+      { at: 'ankleN', off: [0, 8, 0], text: '<b>Gentle pull,</b> never into knee pain.' }] },
+  's-ham': { works: ['hamstrings'], anchor: { type: 'hip', x: 0, y: 13 }, views: _SV, view: 'angle', cam: { x: 0, y: 40, dist: 320, up: 130 },
+    props: [{ t: 'mat' }, { t: 'band', fromPoint: 'toeN', hand: 'hands' }],
+    frames: [
+      { cue: 'Lie on your back, band around one foot', pose: { trunk: -90, head: -90, thigh: 112, shin: 112, foot: 200, f_thigh: 90, f_shin: 90, f_foot: 180, thighOut: 3, ua: 150, fa: 130, uaOut: 10 }, move: 900, hold: 500 },
+      { cue: 'Raise the straight leg, hold 30 s', pose: { trunk: -90, head: -90, thigh: 160, shin: 160, foot: 250, f_thigh: 90, f_shin: 90, f_foot: 180, thighOut: 3, ua: 158, fa: 150, uaOut: 10 }, move: 1600, hold: 2600 }],
+    angles: [{ at: 'hipN', a: 'kneeF', b: 'kneeN', frame: 1, r: 14 }],
+    tips: [
+      { at: 'kneeN', off: [6, 6, 0], text: '<b>Raise the straight leg</b> until you feel a stretch.' },
+      { at: 'kneeF', off: [4, 8, 0], text: '<b>Other leg stays flat</b> on the floor.' },
+      { at: 'head', off: [0, 10, 0], text: '<b>Head and shoulders relaxed.</b>' }] },
+  's-glute': { works: ['glutes'], anchor: { type: 'hip', x: 0, y: 13 }, views: { angle: 40, side: 0, front: 88 }, view: 'angle', cam: { x: 4, y: 34, dist: 320, up: 140 },
+    props: [{ t: 'mat' }],
+    frames: [
+      { cue: 'On your back, ankle over the opposite knee', pose: { trunk: -90, head: -90, f_thigh: 140, f_shin: 30, f_foot: 90, thigh: 140, thighOut: 46, shin: 70, shinOut: -50, foot: 120, ua: 150, fa: 140, uaOut: 6 }, move: 900, hold: 500 },
+      { cue: 'Pull the bottom thigh in, hold 30 s', pose: { trunk: -90, head: -90, f_thigh: 172, f_shin: 80, f_foot: 120, thigh: 168, thighOut: 46, shin: 92, shinOut: -50, foot: 140, ua: 172, fa: 150, uaOut: 8 }, move: 1600, hold: 2600 }],
+    tips: [
+      { at: 'kneeN', off: [6, 8, 0], text: '<b>Ankle over the opposite knee,</b> knee falls out to the side.' },
+      { at: 'kneeF', off: [6, 6, 0], text: '<b>Pull the bottom thigh toward your chest.</b>' },
+      { at: 'head', off: [0, 10, 0], text: '<b>Head and shoulders relaxed</b> on the floor.' }] },
+  's-calf': { works: ['calves'], anchor: { type: 'ankle', x: 20 }, views: _SV, view: 'side',
+    props: [{ t: 'wall', x: 58 }],
+    frames: [
+      { cue: 'Hands on the wall, one foot back', pose: { trunk: 170, thigh: 16, shin: -2, f_thigh: -16, f_shin: -16, f_foot: 74, thighOut: 4, ua: 82, fa: 86, uaOut: 14 }, move: 900, hold: 500 },
+      { cue: 'Lean in, back heel down, hold 30 s', pose: { trunk: 160, thigh: 30, shin: -12, f_thigh: -26, f_shin: -26, f_foot: 64, thighOut: 4, ua: 76, fa: 82, uaOut: 14 }, move: 1600, hold: 2600 }],
+    lines: [{ from: 'hipF', to: 'ankleF', frame: 1 }],
+    tips: [
+      { at: 'ankleF', off: [-6, 0, 0], text: '<b>Back heel stays down.</b>' },
+      { at: 'kneeF', off: [-6, 6, 0], text: '<b>Back knee straight</b> (dashed line).' },
+      { at: 'handN', off: [-6, 6, 0], text: '<b>Lean in</b> until you feel the calf.' }] },
+  's-openbook': { works: ['back', 'chest'], lie: 'side', anchor: { type: 'hip', x: 0, y: 97 }, views: { above: 15, side: 0 }, view: 'above', cam: { x: -30, y: 14, dist: 300, up: 200 },
+    props: [{ t: 'mat' }],
+    frames: [
+      { cue: 'On your side, knees bent, arms forward', pose: { trunk: 180, thigh: 90, shin: 0, ua: 90, fa: 90, uaOut: 2, f_ua: 90, f_fa: 90 }, move: 900, hold: 500 },
+      { cue: 'Open the top arm up and over', pose: { trunk: 180, thigh: 90, shin: 0, ua: 90, fa: 90, uaOut: 80, f_ua: 90, f_fa: 90 }, move: 1400, hold: 200 },
+      { cue: 'Eyes follow the hand, hold 3 s', pose: { trunk: 180, thigh: 90, shin: 0, ua: -90, fa: -90, uaOut: 30, f_ua: 90, f_fa: 90, headSide: 30 }, move: 1400, hold: 1600 }],
+    path: 'handN',
+    tips: [
+      { at: 'handN', off: [0, 10, 0], text: '<b>Open the top arm across</b> along the dotted path, eyes follow the hand.' },
+      { at: 'kneeN', off: [0, 8, 0], text: '<b>Knees stay stacked</b> together.' },
+      { at: 'shN', off: [0, 10, 0], text: '<b>Only as far as the shoulder is comfortable.</b>' }] },
+};
+
+// ── 3D animation player: one animation plays at a time, in the open card ──
+let _anim = null;     // { THREE, E, R, cam } once three.js has loaded
+let _animOn = null;   // { id, view, yaw, paused, clock, st, last, raf }
+async function animEnsure() {
+  if (_anim) return _anim;
+  const THREE = await import(ANIM_THREE_URL);
+  const R = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  R.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+  R.domElement.className = 'tx-anim-canvas';
+  const cam = new THREE.PerspectiveCamera(30, 4 / 3, 1, 2000);
+  // drag sideways to turn the view, tap to pause
+  let down = null, moved = false;
+  R.domElement.addEventListener('pointerdown', e => { down = e.clientX; moved = false; });
+  R.domElement.addEventListener('pointermove', e => {
+    if (down == null || !_animOn) return;
+    if (Math.abs(e.clientX - down) > 3) {
+      const spec = ANIM_SPECS[_animOn.id];
+      const base = typeof (spec.views || {})[_animOn.view] === 'number' ? spec.views[_animOn.view] : 25;
+      _animOn.yaw = (_animOn.yaw ?? base) + (e.clientX - down) * 0.5; down = e.clientX; moved = true;
+    }
+  });
+  R.domElement.addEventListener('pointerup', () => { if (_animOn && !moved) _animOn.paused = !_animOn.paused; down = null; });
+  R.domElement.addEventListener('pointercancel', () => { down = null; });
+  _anim = { THREE, E: animMakeEngine(THREE), R, cam };
+  return _anim;
+}
+function animStageHTML(id, variant) {
+  const spec = ANIM_SPECS[id];
+  if (!spec) return '';
+  const on = _animOn && _animOn.id === id;
+  const view = on ? _animOn.view : spec.view;
+  const views = Object.keys(spec.views || {});
+  return `<div class="tx-anim" data-anim="${id}">
+    <div class="tx-anim-stage" id="txa-${id}">
+      <div class="tx-anim-cue" id="txa-cue-${id}">${spec.frames[0].cue}</div>
+      <div class="tx-anim-views">${views.map(v => `<button class="${v === view ? 'on' : ''}" onclick="event.stopPropagation();animSetView('${id}','${v}')">${v[0].toUpperCase() + v.slice(1)}</button>`).join('')}</div>
+      ${on ? '' : `<button class="tx-anim-play" onclick="event.stopPropagation();animOpen('${id}')">▶ Play animation</button>`}
+    </div>
+    <div class="tx-anim-legend"><span><s></s>working muscles</span><span><i></i>angle or path to follow</span>${variant === 'bands' ? '<span>Shows the gym version</span>' : ''}</div>
+    <ol class="tx-anim-tips">${(spec.tips || []).map((t, k) => `<li><span class="n">${k + 1}</span><span>${t.text}</span></li>`).join('')}</ol>
+  </div>`;
+}
+async function animOpen(id) {
+  const spec = ANIM_SPECS[id];
+  if (!spec) return;
+  animStop();
+  const me = _animOn = { id, view: spec.view, yaw: null, paused: false, clock: 0, st: null, last: 0, raf: 0 };
+  const box = document.getElementById('txa-' + id);
+  if (box) { const b = box.querySelector('.tx-anim-play'); if (b) b.outerHTML = '<div class="tx-anim-msg">Loading 3D…</div>'; }
+  let A;
+  try { A = await animEnsure(); }
+  catch (e) {
+    if (_animOn === me) _animOn = null;
+    const b2 = document.getElementById('txa-' + id);
+    const m = b2 && b2.querySelector('.tx-anim-msg');
+    if (m) m.textContent = 'Couldn\u2019t load the 3D view. Check your connection, or use the video link below.';
+    return;
+  }
+  if (_animOn !== me) return;               // another card was opened meanwhile
+  me.st = A.E.makeStage(spec);
+  if (!animAttach()) return;
+  me.last = performance.now();
+  me.raf = requestAnimationFrame(animTick);
+}
+// (Re)place the canvas in the open card, e.g. after a card re-renders.
+function animAttach() {
+  if (!_animOn || !_anim || !_animOn.st) return false;
+  const box = document.getElementById('txa-' + _animOn.id);
+  if (!box || !box.offsetParent) { animStop(); return false; }
+  box.querySelectorAll('.tx-anim-play,.tx-anim-msg').forEach(x => x.remove());
+  const c = _anim.R.domElement;
+  if (c.parentNode !== box) box.prepend(c);
+  const w = box.clientWidth || 320;
+  _anim.R.setSize(w, Math.round(w * 0.75), false);
+  box.querySelectorAll('.tx-anim-views button').forEach(b => b.classList.toggle('on', b.textContent.toLowerCase() === _animOn.view));
+  return true;
+}
+function animTick(now) {
+  const a = _animOn;
+  if (!a || !a.st || !_anim) return;
+  if (_anim.R.domElement.parentNode?.id !== 'txa-' + a.id && !animAttach()) return;
+  const dt = Math.min(100, now - a.last); a.last = now;
+  if (!a.paused && !document.hidden) a.clock += dt;
+  const cue = _anim.E.frame(a.st, a.clock);
+  _anim.E.placeCamera(_anim.cam, a.st.spec, a.view, a.yaw);
+  _anim.R.render(a.st.S, _anim.cam);
+  const el = document.getElementById('txa-cue-' + a.id);
+  if (el && el.textContent !== cue) el.textContent = (a.paused ? '❚❚ ' : '') + cue;
+  a.raf = requestAnimationFrame(animTick);
+}
+function animStop() {
+  const a = _animOn;
+  if (!a) return;
+  _animOn = null;
+  cancelAnimationFrame(a.raf);
+  if (a.st && _anim) _anim.E.dispose(a.st);
+  const c = _anim && _anim.R.domElement;
+  if (c && c.parentNode) {
+    const box = c.parentNode; c.remove();
+    if (!box.querySelector('.tx-anim-play')) box.insertAdjacentHTML('beforeend', `<button class="tx-anim-play" onclick="event.stopPropagation();animOpen('${a.id}')">▶ Play animation</button>`);
+  }
+}
+function animSetView(id, v) {
+  if (!_animOn || _animOn.id !== id) { animOpen(id).then(() => { if (_animOn && _animOn.id === id) { _animOn.view = v; animAttach(); } }); return; }
+  _animOn.view = v; _animOn.yaw = null;
+  animAttach();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && _animOn) _animOn.last = performance.now(); });
+
 // ── Navigation ──
 function showPage(name) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
@@ -3951,6 +4807,7 @@ function showPage(name) {
   document.getElementById('page-' + name).classList.add('active');
   document.getElementById('nav-' + name).classList.add('active');
   window.scrollTo(0, 0); // anchor to the top of the newly shown tab
+  if (name !== 'train' && typeof animStop === 'function') animStop();
   if (name === 'habits') renderHabits();
   if (name === 'growth') renderGrowth();
   if (name === 'knowledge') renderKB();
@@ -9371,7 +10228,7 @@ if (document.readyState === 'loading') {
 </script>
 
 <!-- Build info -->
-<div style="text-align:center;padding:12px;font-size:11px;color:var(--text3);opacity:0.6">Lumio v5.95 · 22 Dec 2026 7:13 PM AEDT</div>
+<div style="text-align:center;padding:12px;font-size:11px;color:var(--text3);opacity:0.6">Lumio v5.96 · 24 Dec 2026 11:31 AM AEDT</div>
 
 </body>
 </html>
