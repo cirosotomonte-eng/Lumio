@@ -692,6 +692,7 @@ check('anim: re-rendered cards keep the animation in place', (extractFn('trainRe
 check('anim: leaving the Train tab stops the animation', /if \(name !== 'train' && typeof animStop === 'function'\) animStop\(\);/.test(mainScript));
 check('anim: exercise cards show animation tips in place of plain cues (gym)', (extractFn('trainExerciseHTML', mainScript) || '').includes('animStageHTML(exId, variant)'));
 check('anim: warm-up and stretch rows show their animation', (extractFn('trainCheckRowHTML', mainScript) || '').includes('animStageHTML(item.id, mode)'));
+check('anim: step caption sits under the 3D view, not over the view buttons', (f => { const i = f.indexOf('id="txa-cue-'), stageEnd = f.indexOf('</div>\n    <div class="tx-anim-cue"'); return i > 0 && stageEnd > 0 && stageEnd < i && f.indexOf('tx-anim-legend') > i; })(extractFn('animStageHTML', mainScript) || '') && !/\.tx-anim-cue \{[^}]*position: absolute/.test(html));
 check('anim: a failed 3D load falls back to the video link', /Couldn\\u2019t load the 3D view/.test(extractFn('animOpen', mainScript) || ''));
 check('plan: Food tab shows maintenance-week reminder', /Maintenance week: aim for about/.test(mainScript));
 check('plan: next session comes from the session count, not the weekday', (extractFn('trainPlanFor', mainScript) || '').includes('trainPos(trainCountDone('));

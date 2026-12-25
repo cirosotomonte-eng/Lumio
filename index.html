@@ -1243,7 +1243,7 @@ label { font-size: 13px; color: var(--text2); display: block; margin-bottom: 5px
 .tx-anim-stage { position: relative; border-radius: 12px; overflow: hidden; background: linear-gradient(#fbfaf8, #efece6); aspect-ratio: 4 / 3; touch-action: pan-y; }
 html[data-theme="dark"] .tx-anim-stage { background: linear-gradient(#f1eee8, #e3dfd7); }
 .tx-anim-canvas { position: absolute; inset: 0; display: block; width: 100% !important; height: 100% !important; cursor: grab; }
-.tx-anim-cue { position: absolute; left: 8px; top: 8px; max-width: 58%; font-size: 11px; font-weight: 600; color: #5d5a54; background: rgba(255,255,255,.92); padding: 3px 9px; border-radius: 100px; border: 1px solid #e6e2da; z-index: 2; }
+.tx-anim-cue { margin: 8px 2px 0; min-height: 2.6em; font-size: 13px; line-height: 1.3; font-weight: 600; color: var(--text); text-align: center; }
 .tx-anim-views { position: absolute; right: 8px; top: 7px; display: flex; gap: 4px; z-index: 2; }
 .tx-anim-views button { font: inherit; font-size: 10.5px; font-weight: 600; border: 1px solid #e6e2da; background: rgba(255,255,255,.92); color: #5d5a54; border-radius: 100px; padding: 3px 8px; cursor: pointer; }
 .tx-anim-views button.on { background: #2b2a28; color: #fff; border-color: #2b2a28; }
@@ -2237,7 +2237,7 @@ html[data-theme="dark"] .tx-sec.stretch { background: #2e2638; }
     </div>
 
     <div class="settings-version">
-      <div class="settings-version-num" id="settings-version-num">Lumio v5.96</div>
+      <div class="settings-version-num" id="settings-version-num">Lumio v5.97</div>
       <div class="settings-version-time" id="settings-version-time">03 Sep 2026 3:53 PM AEST</div>
       <button id="settings-update-btn" onclick="checkForUpdateManual()" style="margin-top:10px;font-size:12px;color:var(--text3);border:0.5px solid var(--border);background:var(--surface2);border-radius:100px;padding:5px 14px;cursor:pointer;font-family:inherit;transition:all 0.15s">
         Check for update
@@ -2252,9 +2252,9 @@ html[data-theme="dark"] .tx-sec.stretch { background: #2e2638; }
 const SUPABASE_URL = 'https://ioholexvctxandkzcjbu.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlvaG9sZXh2Y3R4YW5ka3pjamJ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYyNDEyMDYsImV4cCI6MjA5MTgxNzIwNn0.9aXQQRJ5RVnTFxyyPGj9obEWWPGJppb9k_AXN31mrz8';
 const TABLE = 'lumio_data';
-const BUILD = 'v5.96 · 24 Dec 2026 11:31 AM AEDT';
-const BUILD_VERSION = 'v5.96';
-const BUILD_DISPLAY = '24 Dec 2026 11:31 AM AEDT';
+const BUILD = 'v5.97 · 25 Dec 2026 5:11 PM AEDT';
+const BUILD_VERSION = 'v5.97';
+const BUILD_DISPLAY = '25 Dec 2026 5:11 PM AEDT';
 
 const PROXIES = [
   u => `https://corsproxy.io/?${encodeURIComponent(u)}`,
@@ -4572,7 +4572,7 @@ const ANIM_SPECS = {
       { at: 'elN', off: [0, 0, 10], text: '<b>Elbow tucked at your side</b> (a rolled towel helps).' },
       { at: 'handN', off: [6, 6, 6], text: '<b>Rotate out slowly</b> along the dotted path, 2 seconds back.' },
       { at: 'shN', off: [0, 10, 0], text: '<b>Shoulder blade back and down.</b>' }] },
-  'w-wallslide': { works: ['shoulders', 'back'], anchor: { type: 'ankle', x: -10 }, views: { side: 0, angle: -40, back: -88 }, view: 'side', path: 'handN',
+  'w-wallslide': { works: ['shoulders', 'back'], anchor: { type: 'ankle', x: -10 }, views: { side: 0, angle: -40, back: -88 }, view: 'side', path: 'handN', cam: { x: 0, y: 112, dist: 500, up: 125 },
     props: [{ t: 'wall', x: 30 }],
     frames: [
       { cue: 'Forearms on the wall, elbows at shoulder height', pose: { ..._ST, ua: 86, uaOut: 46, fa: 180, faOut: -4 }, move: 900, hold: 400 },
@@ -4725,10 +4725,10 @@ function animStageHTML(id, variant) {
   const views = Object.keys(spec.views || {});
   return `<div class="tx-anim" data-anim="${id}">
     <div class="tx-anim-stage" id="txa-${id}">
-      <div class="tx-anim-cue" id="txa-cue-${id}">${spec.frames[0].cue}</div>
       <div class="tx-anim-views">${views.map(v => `<button class="${v === view ? 'on' : ''}" onclick="event.stopPropagation();animSetView('${id}','${v}')">${v[0].toUpperCase() + v.slice(1)}</button>`).join('')}</div>
       ${on ? '' : `<button class="tx-anim-play" onclick="event.stopPropagation();animOpen('${id}')">▶ Play animation</button>`}
     </div>
+    <div class="tx-anim-cue" id="txa-cue-${id}" aria-live="polite">${spec.frames[0].cue}</div>
     <div class="tx-anim-legend"><span><s></s>working muscles</span><span><i></i>angle or path to follow</span>${variant === 'bands' ? '<span>Shows the gym version</span>' : ''}</div>
     <ol class="tx-anim-tips">${(spec.tips || []).map((t, k) => `<li><span class="n">${k + 1}</span><span>${t.text}</span></li>`).join('')}</ol>
   </div>`;
@@ -10228,7 +10228,7 @@ if (document.readyState === 'loading') {
 </script>
 
 <!-- Build info -->
-<div style="text-align:center;padding:12px;font-size:11px;color:var(--text3);opacity:0.6">Lumio v5.96 · 24 Dec 2026 11:31 AM AEDT</div>
+<div style="text-align:center;padding:12px;font-size:11px;color:var(--text3);opacity:0.6">Lumio v5.97 · 25 Dec 2026 5:11 PM AEDT</div>
 
 </body>
 </html>
